@@ -131,3 +131,7 @@ func explotar():
 		animacion.tween_callback($Sprite2D.set_frame.bind(i))
 	animacion.tween_interval(0.1)
 	animacion.tween_callback(queue_free)
+
+
+func esta_siguiendo() -> bool:
+	return estado == "andar" and jugador != null
