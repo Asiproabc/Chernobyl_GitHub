@@ -1,0 +1,191 @@
+[gd_scene format=3 uid="uid://d3y6je004g8fj"]
+
+[ext_resource type="Script" uid="uid://b2eunw802ga6g" path="res://Scripts/personaje.gd" id="1_ltgau"]
+[ext_resource type="Texture2D" uid="uid://wgpkboy3evx3" path="res://Assets/Chernobil/Mapa_principal/Prota/Andar/Andar_B_prota.png" id="2_yppqc"]
+[ext_resource type="Texture2D" uid="uid://c00tb3p1nu4lx" path="res://Assets/Chernobil/Mapa_principal/Prota/Andar/Andar_F_prota.png" id="3_ck3sb"]
+[ext_resource type="Texture2D" uid="uid://dpdi78uq36748" path="res://Assets/Chernobil/Mapa_principal/Prota/Andar/Andar_R_prota.png" id="4_cx4ix"]
+[ext_resource type="Texture2D" uid="uid://bi24tk654xsgl" path="res://Assets/Chernobil/Mapa_principal/Prota/Andar/Andar_L_prota.png" id="5_35kqm"]
+
+[sub_resource type="Animation" id="Animation_1y5k2"]
+resource_name = "Andar_abajo"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_ck3sb")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_gj0cs"]
+resource_name = "Andar_arriba"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("2_yppqc")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_f8plh"]
+resource_name = "Andar_derecha"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_cx4ix")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_pqm5q"]
+resource_name = "Andar_izquierda"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("5_35kqm")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_ck3sb"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("2_yppqc")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_cx4ix"]
+_data = {
+&"Andar_abajo": SubResource("Animation_1y5k2"),
+&"Andar_arriba": SubResource("Animation_gj0cs"),
+&"Andar_derecha": SubResource("Animation_f8plh"),
+&"Andar_izquierda": SubResource("Animation_pqm5q"),
+&"RESET": SubResource("Animation_ck3sb")
+}
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ly74u"]
+radius = 7.0
+height = 22.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ih278"]
+size = Vector2(9, 3)
+
+[node name="Personaje" type="CharacterBody2D" unique_id=1924985108]
+script = ExtResource("1_ltgau")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=11267703]
+texture_filter = 1
+texture = ExtResource("2_yppqc")
+offset = Vector2(0, -10)
+hframes = 4
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=496603374]
+root_node = NodePath("../Sprite2D")
+libraries/ = SubResource("AnimationLibrary_cx4ix")
+
+[node name="Area_player" type="Area2D" parent="." unique_id=1715788368]
+collision_layer = 4
+collision_mask = 7
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area_player" unique_id=1791887415]
+position = Vector2(0, -10)
+shape = SubResource("CapsuleShape2D_ly74u")
+
+[node name="Colisión_pies" type="CollisionShape2D" parent="." unique_id=255442961]
+position = Vector2(-0.5, -0.5)
+shape = SubResource("RectangleShape2D_ih278")
