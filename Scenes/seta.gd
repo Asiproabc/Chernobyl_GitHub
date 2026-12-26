@@ -8,6 +8,11 @@ var estado = "idle"
 var ultima_direccion = "Frente"
 var idle_direccion = false
 
+const NAVEGACION = preload("res://Scripts/navegacion.gd")
+
+var ruta := PackedVector2Array()
+var tiempo_ruta = 0.0
+
 const EXPLOSION = preload("res://Assets/Vidas/Explosion_seta.png")
 
 @export var distancia_explosion = 24.0
@@ -31,7 +36,7 @@ func _physics_process(delta):
 			return
 
 		if distancia > 20:
-			var direccion = global_position.direction_to(jugador.global_position)
+			var direccion = direccion_por_ruta(delta)
 			velocity = direccion * (velocidad * 0.5)
 		else:
 			velocity = Vector2.ZERO
@@ -44,7 +49,7 @@ func actualizar_animacion():
 	if velocity != Vector2.ZERO:
 		idle_direccion = false
 
-		var direccion = global_position.direction_to(jugador.global_position)
+		var direccion = velocity
 
 		if abs(direccion.x) > abs(direccion.y):
 			ultima_direccion = "Derecha" if direccion.x > 0 else "Izquierda"
@@ -135,3 +140,27 @@ func explotar():
 
 func esta_siguiendo() -> bool:
 	return estado == "andar" and jugador != null
+
+
+# Siguiente paso del camino más corto hasta el jugador, rodeando obstáculos
+func direccion_por_ruta(delta) -> Vector2:
+	tiempo_ruta -= delta
+
+	if tiempo_ruta <= 0.0 or ruta.is_empty():
+		tiempo_ruta = 0.25
+		var r = NAVEGACION.obtener(self, $CollisionShape2D2)
+		var origen = NAVEGACION.casilla_libre(r, global_position)
+		var destino = NAVEGACION.casilla_libre(r, jugador.global_position)
+		ruta = r.get_point_path(origen, destino, true)
+
+		# No retroceder a la primera casilla si ya se ha pasado
+		if ruta.size() > 1 and global_position.distance_to(ruta[1]) <= ruta[0].distance_to(ruta[1]):
+			ruta.remove_at(0)
+
+	while not ruta.is_empty() and global_position.distance_to(ruta[0]) < 2.0:
+		ruta.remove_at(0)
+
+	if ruta.is_empty():
+		return global_position.direction_to(jugador.global_position)
+
+	return global_position.direction_to(ruta[0])
