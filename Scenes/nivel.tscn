@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://c0ota4pl2xtq8"]
 
+[ext_resource type="Script" path="res://Scripts/hud.gd" id="10_hud"]
 [ext_resource type="PackedScene" path="res://Scenes/manolo.tscn" id="9_manolo"]
 [ext_resource type="PackedScene" uid="uid://6gnlmjoxnxli" path="res://Scenes/Tierra.tscn" id="1_bj26p"]
 [ext_resource type="PackedScene" uid="uid://d3y6je004g8fj" path="res://Scenes/personaje.tscn" id="1_dc1x8"]
@@ -56,7 +57,24 @@ collision_mask = 5
 y_sort_enabled = true
 position = Vector2(200, 125)
 
+[node name="Seta2" parent="Y-sort" instance=ExtResource("4_5xkr0")]
+y_sort_enabled = true
+position = Vector2(90, 210)
+collision_layer = 8
+collision_mask = 5
+
+[node name="Seta3" parent="Y-sort" instance=ExtResource("4_5xkr0")]
+y_sort_enabled = true
+position = Vector2(460, 40)
+collision_layer = 8
+collision_mask = 5
+
 [node name="Naturaleza" type="TileMapLayer" parent="Y-sort" unique_id=1160595240]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAADAAYAAAAGAAAAAAAAAAYAAAAGAAAAAAACAAYAAAAGAAAAAAABAAYAAAAGAAAAAAD9/wYAAAAGAAAAAAD+/wYAAAAGAAAAAAD//wYAAAAGAAAAAAD9/wQAAAAGAAAAAAD9/wUAAAAGAAAAAAD+/wQAAAAGAAAAAAD+/wUAAAAGAAAAAAD//wQAAAAGAAAAAAD//wUAAAAGAAAAAAAAAAQAAAAGAAAAAAAAAAUAAAAGAAAAAAD9/wMAAAAGAAAAAAD+/wMAAAAGAAAAAAD//wMAAAAGAAAAAAD9/wEAAAAGAAAAAAD9/wIAAAAGAAAAAAD+/wEAAAAGAAAAAAD+/wIAAAAGAAAAAAD9/wAAAAAGAAAAAAD9/wcAAAAGAAAAAAD+/wcAAAAGAAAAAAD//wcAAAAGAAAAAAAAAAcAAAAGAAAAAAABAAcAAAAGAAAAAAACAAcAAAAGAAAAAAADAAcAAAAGAAAAAAAEAAcAAAAGAAAAAAARAAQAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAQAAAADAAAAAAALAAUAAAAEAAAAAAANAAQAAAAFAAAAAAAJAAMAAAAHAAAAAAA=")
 tile_set = SubResource("TileSet_ih278")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("personaje")]
+script = ExtResource("10_hud")
+personaje = NodePath("../Y-sort/Personaje")
+

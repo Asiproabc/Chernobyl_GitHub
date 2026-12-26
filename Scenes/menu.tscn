@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/menu.gd" id="s"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/Fondo.png" id="f"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/jugar_normal.png" id="jugar_normal"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/jugar_hover.png" id="jugar_hover"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/jugar_pulsado.png" id="jugar_pulsado"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/opciones_normal.png" id="opciones_normal"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/opciones_hover.png" id="opciones_hover"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/opciones_pulsado.png" id="opciones_pulsado"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/salir_normal.png" id="salir_normal"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/salir_hover.png" id="salir_hover"]
+[ext_resource type="Texture2D" path="res://Assets/Menu/salir_pulsado.png" id="salir_pulsado"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("s")
+
+[node name="Fondo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("f")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Botones" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -100.0
+offset_right = 160.0
+offset_bottom = 172.0
+theme_override_constants/separation = 16
+
+[node name="Jugar" type="TextureButton" parent="Botones"]
+custom_minimum_size = Vector2(320, 80)
+layout_mode = 2
+texture_normal = ExtResource("jugar_normal")
+texture_pressed = ExtResource("jugar_pulsado")
+texture_hover = ExtResource("jugar_hover")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Opciones" type="TextureButton" parent="Botones"]
+custom_minimum_size = Vector2(320, 80)
+layout_mode = 2
+texture_normal = ExtResource("opciones_normal")
+texture_pressed = ExtResource("opciones_pulsado")
+texture_hover = ExtResource("opciones_hover")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Salir" type="TextureButton" parent="Botones"]
+custom_minimum_size = Vector2(320, 80)
+layout_mode = 2
+texture_normal = ExtResource("salir_normal")
+texture_pressed = ExtResource("salir_pulsado")
+texture_hover = ExtResource("salir_hover")
+ignore_texture_size = true
+stretch_mode = 0
+
+[connection signal="pressed" from="Botones/Jugar" to="." method="_on_jugar_pressed"]
+[connection signal="pressed" from="Botones/Salir" to="." method="_on_salir_pressed"]

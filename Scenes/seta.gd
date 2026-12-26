@@ -8,6 +8,10 @@ var estado = "idle"
 var ultima_direccion = "Frente"
 var idle_direccion = false
 
+const EXPLOSION = preload("res://Assets/Vidas/Explosion_seta.png")
+
+@export var distancia_explosion = 24.0
+
 
 func _ready():
 	actualizar_idle()
@@ -21,6 +25,10 @@ func _physics_process(delta):
 
 	if jugador != null:
 		var distancia = global_position.distance_to(jugador.global_position)
+
+		if distancia <= distancia_explosion:
+			explotar()
+			return
 
 		if distancia > 20:
 			var direccion = global_position.direction_to(jugador.global_position)
@@ -76,6 +84,9 @@ func actualizar_idle():
 
 
 func _on_activación_area_entered(area: Area2D) -> void:
+	if estado == "explotando":
+		return
+
 	if area.name == "Area_player" and estado == "idle":
 		jugador = area.get_parent()
 		estado = "apareciendo"
@@ -83,6 +94,9 @@ func _on_activación_area_entered(area: Area2D) -> void:
 
 
 func _on_activación_area_exited(area: Area2D) -> void:
+	if estado == "explotando":
+		return
+
 	if area.name == "Area_player" and jugador == area.get_parent():
 		jugador = null
 		velocity = Vector2.ZERO
@@ -98,3 +112,22 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	elif anim_name == "Idle_seta_desaparecer":
 		estado = "idle"
 		actualizar_idle()
+
+
+func explotar():
+	estado = "explotando"
+	velocity = Vector2.ZERO
+	$AnimationPlayer.stop()
+	$CollisionShape2D2.set_deferred("disabled", true)
+	jugador.recibir_danio()
+
+	$Sprite2D.texture = EXPLOSION
+	$Sprite2D.hframes = 6
+	$Sprite2D.frame = 0
+
+	var animacion = create_tween()
+	for i in range(1, 6):
+		animacion.tween_interval(0.1)
+		animacion.tween_callback($Sprite2D.set_frame.bind(i))
+	animacion.tween_interval(0.1)
+	animacion.tween_callback(queue_free)
