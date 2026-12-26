@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://c0ota4pl2xtq8"]
 
+[ext_resource type="PackedScene" path="res://Scenes/manolo.tscn" id="9_manolo"]
 [ext_resource type="PackedScene" uid="uid://6gnlmjoxnxli" path="res://Scenes/Tierra.tscn" id="1_bj26p"]
 [ext_resource type="PackedScene" uid="uid://d3y6je004g8fj" path="res://Scenes/personaje.tscn" id="1_dc1x8"]
 [ext_resource type="Script" uid="uid://beh0f5kmku43s" path="res://Scripts/camera_2d.gd" id="2_ey8ns"]
@@ -50,6 +51,10 @@ y_sort_enabled = true
 position = Vector2(374, 121)
 collision_layer = 8
 collision_mask = 5
+
+[node name="Manolo" parent="Y-sort" instance=ExtResource("9_manolo")]
+y_sort_enabled = true
+position = Vector2(200, 125)
 
 [node name="Naturaleza" type="TileMapLayer" parent="Y-sort" unique_id=1160595240]
 y_sort_enabled = true
