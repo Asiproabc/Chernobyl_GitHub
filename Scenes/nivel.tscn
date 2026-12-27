@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://c0ota4pl2xtq8"]
 
-[ext_resource type="Script" path="res://Scripts/minimapa.gd" id="11_mini"]
 [ext_resource type="PackedScene" uid="uid://6gnlmjoxnxli" path="res://Scenes/Tierra.tscn" id="1_bj26p"]
 [ext_resource type="PackedScene" uid="uid://d3y6je004g8fj" path="res://Scenes/personaje.tscn" id="1_dc1x8"]
 [ext_resource type="Script" uid="uid://beh0f5kmku43s" path="res://Scripts/camera_2d.gd" id="2_ey8ns"]
@@ -8,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cwviuydc461g" path="res://Assets/Naturaleza.png" id="4_bj26p"]
 [ext_resource type="PackedScene" path="res://Scenes/manolo.tscn" id="9_manolo"]
 [ext_resource type="Script" uid="uid://cnj3x6b5rwbfe" path="res://Scripts/hud.gd" id="10_hud"]
+[ext_resource type="Script" uid="uid://bjpnw5l7q343o" path="res://Scripts/minimapa.gd" id="11_mini"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ly74u"]
 texture = ExtResource("4_bj26p")
@@ -104,7 +104,9 @@ tile_set = SubResource("TileSet_ih278")
 script = ExtResource("10_hud")
 personaje = NodePath("../Y-sort/Personaje")
 
-[node name="Minimapa" type="Control" parent="HUD" node_paths=PackedStringArray("personaje", "capas")]
+[node name="Minimapa" type="Control" parent="HUD" unique_id=893815330 node_paths=PackedStringArray("personaje", "capas")]
+layout_mode = 3
+anchors_preset = 0
 script = ExtResource("11_mini")
 personaje = NodePath("../../Y-sort/Personaje")
 capas = [NodePath("../../Tierra/Tierra"), NodePath("../../Y-sort/Naturaleza")]
