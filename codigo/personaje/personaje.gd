@@ -12,6 +12,13 @@ var speed = 60
 var ultima_direccion = "abajo"
 var estaba_moviendo = false
 
+func _ready() -> void:
+	# Empieza quieto en el primer fotograma, de frente
+	$Animaciones.play("Andar_" + ultima_direccion)
+	$Animaciones.seek(0.0, true)
+	$Animaciones.pause()
+
+
 func _physics_process(delta):
 	velocity = Vector2.ZERO
 
@@ -46,7 +53,7 @@ func _physics_process(delta):
 
 	elif estaba_moviendo:
 		$Animaciones.play("Andar_" + ultima_direccion)
-		$Animaciones.seek(0.3, true)
+		$Animaciones.seek(0.0, true)
 		$Animaciones.pause()
 		estaba_moviendo = false
 
