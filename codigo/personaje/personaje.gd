@@ -6,6 +6,8 @@ const VIDAS_MAXIMAS = 3
 
 var vidas = VIDAS_MAXIMAS
 
+const MAPA = preload("res://codigo/mapa_utiles.gd")
+
 var speed = 60
 var ultima_direccion = "abajo"
 var estaba_moviendo = false
@@ -29,19 +31,24 @@ func _physics_process(delta):
 		velocity.x += 1
 		ultima_direccion = "derecha"
 
-	velocity = velocity.normalized() * speed
+	var nadando = MAPA.es_agua(get_tree(), global_position)
+	velocity = velocity.normalized() * (speed * 0.65 if nadando else speed)
 	move_and_slide()
 
-	if velocity != Vector2.ZERO:
+	if nadando:
+		# En el agua no deja de mover los brazos, aunque esté quieto
+		$Animaciones.play("Nadar_" + ultima_direccion)
+		estaba_moviendo = true
+
+	elif velocity != Vector2.ZERO:
 		$Animaciones.play("Andar_" + ultima_direccion)
 		estaba_moviendo = true
 
-	else:
-		if estaba_moviendo:
-			$Animaciones.play("Andar_" + ultima_direccion)
-			$Animaciones.seek(0.3, true)
-			$Animaciones.pause()
-			estaba_moviendo = false
+	elif estaba_moviendo:
+		$Animaciones.play("Andar_" + ultima_direccion)
+		$Animaciones.seek(0.3, true)
+		$Animaciones.pause()
+		estaba_moviendo = false
 
 
 func recibir_danio() -> void:

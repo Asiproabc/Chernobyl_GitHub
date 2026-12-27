@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://d3y6je004g8fj"]
 
+[ext_resource type="Texture2D" path="res://recursos/personaje/prota_nadar.png" id="nado"]
+[ext_resource type="Script" path="res://codigo/personaje/pesca.gd" id="pesca"]
 [ext_resource type="Script" uid="uid://b2eunw802ga6g" path="res://codigo/personaje/personaje.gd" id="1_ltgau"]
 [ext_resource type="Texture2D" path="res://recursos/personaje/prota.png" id="prota"]
 
@@ -19,6 +21,39 @@ tracks/0/keys = {
 "update": 1,
 "values": [0, 1, 2, 3]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("prota")]
+}
+
+[sub_resource type="Animation" id="Nadar_abajo"]
+resource_name = "Nadar_abajo"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("nado")]
+}
 
 [sub_resource type="Animation" id="Animation_gj0cs"]
 resource_name = "Andar_arriba"
@@ -35,6 +70,39 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [4, 5, 6, 7]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("prota")]
+}
+
+[sub_resource type="Animation" id="Nadar_arriba"]
+resource_name = "Nadar_arriba"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [4, 5, 6, 7]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("nado")]
 }
 
 [sub_resource type="Animation" id="Animation_f8plh"]
@@ -53,6 +121,39 @@ tracks/0/keys = {
 "update": 1,
 "values": [8, 9, 10, 11]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("prota")]
+}
+
+[sub_resource type="Animation" id="Nadar_derecha"]
+resource_name = "Nadar_derecha"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [8, 9, 10, 11]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("nado")]
+}
 
 [sub_resource type="Animation" id="Animation_pqm5q"]
 resource_name = "Andar_izquierda"
@@ -69,6 +170,39 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [12, 13, 14, 15]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("prota")]
+}
+
+[sub_resource type="Animation" id="Nadar_izquierda"]
+resource_name = "Nadar_izquierda"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [12, 13, 14, 15]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:texture")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("nado")]
 }
 
 [sub_resource type="Animation" id="Animation_ck3sb"]
@@ -89,9 +223,13 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_cx4ix"]
 _data = {
 &"Andar_abajo": SubResource("Animation_1y5k2"),
+&"Nadar_abajo": SubResource("Nadar_abajo"),
 &"Andar_arriba": SubResource("Animation_gj0cs"),
+&"Nadar_arriba": SubResource("Nadar_arriba"),
 &"Andar_derecha": SubResource("Animation_f8plh"),
+&"Nadar_derecha": SubResource("Nadar_derecha"),
 &"Andar_izquierda": SubResource("Animation_pqm5q"),
+&"Nadar_izquierda": SubResource("Nadar_izquierda"),
 &"RESET": SubResource("Animation_ck3sb")
 }
 
@@ -126,3 +264,6 @@ shape = SubResource("CapsuleShape2D_ly74u")
 [node name="ColisionPies" type="CollisionShape2D" parent="." unique_id=255442961]
 position = Vector2(-0.5, -0.5)
 shape = SubResource("RectangleShape2D_ih278")
+
+[node name="Pesca" type="Node2D" parent="."]
+script = ExtResource("pesca")

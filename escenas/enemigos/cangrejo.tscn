@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://codigo/enemigos/criatura.gd" id="s"]
+[ext_resource type="Texture2D" path="res://recursos/enemigos/cangrejo.png" id="t"]
+
+[sub_resource type="RectangleShape2D" id="r"]
+size = Vector2(14, 4)
+
+[node name="Cangrejo" type="CharacterBody2D"]
+y_sort_enabled = true
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("s")
+acuatico = false
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("t")
+offset = Vector2(0, -10)
+hframes = 4
+
+[node name="ColisionCuerpo" type="CollisionShape2D" parent="."]
+shape = SubResource("r")

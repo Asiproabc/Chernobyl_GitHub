@@ -1,6 +1,6 @@
 extends Control
 
-const TAMANO = Vector2(240, 144)
+const TAMANO = Vector2(320, 96)
 const MARGEN = 16.0
 
 @export var personaje: Node2D
