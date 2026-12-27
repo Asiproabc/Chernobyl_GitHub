@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://d3y6je004g8fj"]
 
+[ext_resource type="Script" path="res://codigo/personaje/armas.gd" id="armas"]
 [ext_resource type="Texture2D" path="res://recursos/personaje/prota_nadar.png" id="nado"]
 [ext_resource type="Script" path="res://codigo/personaje/pesca.gd" id="pesca"]
 [ext_resource type="Script" uid="uid://b2eunw802ga6g" path="res://codigo/personaje/personaje.gd" id="1_ltgau"]
@@ -267,3 +268,8 @@ shape = SubResource("RectangleShape2D_ih278")
 
 [node name="Pesca" type="Node2D" parent="."]
 script = ExtResource("pesca")
+
+[node name="Armas" type="Node2D" parent="."]
+y_sort_enabled = false
+z_index = 1
+script = ExtResource("armas")

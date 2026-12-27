@@ -13,12 +13,18 @@ const NAVEGACION = preload("res://codigo/enemigos/navegacion.gd")
 var ruta := PackedVector2Array()
 var tiempo_ruta = 0.0
 
+const VIDA = preload("res://codigo/enemigos/vida.gd")
+var vida
+
 const EXPLOSION = preload("res://recursos/enemigos/seta_explosion.png")
 
 @export var distancia_explosion = 24.0
 
 
 func _ready():
+	vida = VIDA.new(3)
+	add_child(vida)
+	add_to_group("enemigos")
 	actualizar_idle()
 
 
@@ -119,8 +125,17 @@ func _on_animaciones_animation_finished(anim_name: StringName) -> void:
 		actualizar_idle()
 
 
+# Escondida bajo tierra o explotando no se le puede dar
+func recibir_golpe(danio: int) -> void:
+	if estado == "andar" or estado == "apareciendo":
+		vida.golpear(danio)
+		if vida.actual == 0:
+			estado = "explotando"
+
+
 func explotar():
 	estado = "explotando"
+	remove_from_group("enemigos")
 	velocity = Vector2.ZERO
 	$Animaciones.stop()
 	$ColisionCuerpo.set_deferred("disabled", true)

@@ -4,6 +4,19 @@ extends CharacterBody2D
 
 var jugador: Node2D = null
 
+const VIDA = preload("res://codigo/enemigos/vida.gd")
+var vida
+
+
+func _ready() -> void:
+	vida = VIDA.new(4)
+	add_child(vida)
+	add_to_group("enemigos")
+
+
+func recibir_golpe(danio: int) -> void:
+	vida.golpear(danio)
+
 
 func _physics_process(_delta):
 	velocity = Vector2.ZERO

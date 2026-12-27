@@ -4,6 +4,8 @@ extends CharacterBody2D
 const NAVEGACION = preload("res://codigo/enemigos/navegacion.gd")
 const MAPA = preload("res://codigo/mapa_utiles.gd")
 
+const VIDA = preload("res://codigo/enemigos/vida.gd")
+
 @export var acuatico := false
 @export var velocidad := 32.0
 @export var vision := 130.0
@@ -13,6 +15,17 @@ var espera := 0.0
 var tiempo := 0.0
 var tiempo_ruta := 0.0
 var ruta := PackedVector2Array()
+var vida
+
+
+func _ready() -> void:
+	vida = VIDA.new(2 if acuatico else 3)
+	add_child(vida)
+	add_to_group("enemigos")
+
+
+func recibir_golpe(danio: int) -> void:
+	vida.golpear(danio)
 
 
 func _physics_process(delta):
