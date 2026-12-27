@@ -15,7 +15,7 @@ var estaba_moviendo = false
 func _ready() -> void:
 	# Empieza quieto en el primer fotograma, de frente
 	$Animaciones.play("Andar_" + ultima_direccion)
-	$Animaciones.seek(0.0, true)
+	$Animaciones.seek(0.9, true)
 	$Animaciones.pause()
 
 
@@ -48,12 +48,16 @@ func _physics_process(delta):
 		estaba_moviendo = true
 
 	elif velocity != Vector2.ZERO:
+		# Al arrancar desde parado, el primer fotograma ya es un paso
+		var arranca: bool = not $Animaciones.is_playing()
 		$Animaciones.play("Andar_" + ultima_direccion)
+		if arranca:
+			$Animaciones.seek(0.0, true)
 		estaba_moviendo = true
 
 	elif estaba_moviendo:
 		$Animaciones.play("Andar_" + ultima_direccion)
-		$Animaciones.seek(0.0, true)
+		$Animaciones.seek(0.9, true)
 		$Animaciones.pause()
 		estaba_moviendo = false
 
