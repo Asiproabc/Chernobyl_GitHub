@@ -1,14 +1,16 @@
 extends Node2D
-# Clic izquierdo o Espacio: atacar. 1, 2 o Q: cambiar de arma
+# Clic izquierdo o Espacio: usar. 1, 2, 3 o Q: cambiar. A: recoger bayas
 
 const FLECHA = preload("res://codigo/personaje/flecha.gd")
 const INVENTARIO = preload("res://codigo/interfaz/inventario.gd")
 const ICONOS = [
 	preload("res://recursos/personaje/espada.png"),
 	preload("res://recursos/personaje/arco.png"),
+	preload("res://recursos/personaje/hacha.png"),
 ]
 const ESPADA = 0
 const ARCO = 1
+const HACHA = 2
 const ALTURA = Vector2(0, -10)
 
 var arma := ESPADA
@@ -32,11 +34,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_1: elegir(ESPADA)
 			KEY_2: elegir(ARCO)
-			KEY_Q: elegir(1 - arma)
+			KEY_3: elegir(HACHA)
+			KEY_Q: elegir((arma + 1) % ICONOS.size())
+			KEY_A: recursos().recoger(get_parent().global_position, direccion_mirada())
 			KEY_SPACE: atacar(direccion_mirada())
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var raton: Vector2 = get_canvas_transform().affine_inverse() * event.position
 		atacar((raton - global_position - ALTURA).normalized())
+
+
+func recursos() -> Node:
+	return get_tree().current_scene.get_node("Recursos")
 
 
 func direccion_mirada() -> Vector2:
@@ -65,6 +73,14 @@ func atacar(direccion: Vector2) -> void:
 			var hacia: Vector2 = enemigo.global_position - jugador.global_position
 			if hacia.length() < 34 and (hacia.length() < 12 or abs(direccion.angle_to(hacia)) < deg_to_rad(75)):
 				enemigo.recibir_golpe(2)
+	elif arma == HACHA:
+		espera = 0.45
+		golpe = 0.2
+		recursos().talar(jugador.global_position, direccion)
+		for enemigo in get_tree().get_nodes_in_group("enemigos"):
+			var hacia: Vector2 = enemigo.global_position - jugador.global_position
+			if hacia.length() < 28 and abs(direccion.angle_to(hacia)) < deg_to_rad(60):
+				enemigo.recibir_golpe(1)
 	else:
 		espera = 0.5
 		var flecha = FLECHA.new()
@@ -93,6 +109,6 @@ func _draw() -> void:
 		var avance := 1.0 - golpe / 0.2
 		var angulo: float = apuntado.angle() + lerpf(-1.3, 1.3, avance)
 		draw_arc(ALTURA, 20, apuntado.angle() - 1.3, angulo, 12, Color(1, 1, 1, 0.8), 3)
-		# El dibujo de la espada apunta en diagonal (-45 grados)
+		# Los dibujos de espada y hacha apuntan en diagonal (-45 grados)
 		draw_set_transform(ALTURA + Vector2.from_angle(angulo) * 14, angulo + PI / 4)
-		draw_texture(ICONOS[ESPADA], Vector2(-8, -8))
+		draw_texture(ICONOS[arma], Vector2(-8, -8))

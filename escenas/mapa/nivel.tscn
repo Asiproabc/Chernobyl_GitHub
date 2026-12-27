@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://c0ota4pl2xtq8"]
 
+[ext_resource type="Script" path="res://codigo/mapa_recursos.gd" id="recursos"]
 [ext_resource type="Script" path="res://codigo/mapa_activador.gd" id="activador"]
 [ext_resource type="Texture2D" path="res://recursos/mapa/sombras_arena.png" id="sa"]
 [ext_resource type="Texture2D" path="res://recursos/mapa/playa.png" id="pl"]
@@ -195,3 +196,7 @@ shape = SubResource("Muro2")
 [node name="MuroDerecho" type="CollisionShape2D" parent="Limites" unique_id=923313807]
 position = Vector2(2520, 384)
 shape = SubResource("Muro3")
+
+[node name="Recursos" type="Node" parent="." node_paths=PackedStringArray("capa")]
+script = ExtResource("recursos")
+capa = NodePath("../Mundo/Naturaleza")

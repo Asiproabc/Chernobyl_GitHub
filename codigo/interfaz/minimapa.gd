@@ -11,6 +11,8 @@ var mapa: ImageTexture
 var inicio: Vector2       # esquina del mundo
 var total: Vector2        # tamaño del mundo
 var zona: Rect2           # trozo que se está viendo
+var imagen: Image
+var hojas := {}
 
 
 func _ready() -> void:
@@ -25,23 +27,36 @@ func _ready() -> void:
 
 # El mapa se pinta una sola vez en una imagen; luego solo se recorta
 func dibujar_mapa() -> ImageTexture:
-	var imagen := Image.create_empty(int(total.x), int(total.y), false, Image.FORMAT_RGBA8)
-	var hojas := {}
+	imagen = Image.create_empty(int(total.x), int(total.y), false, Image.FORMAT_RGBA8)
 
 	for capa in capas:
-		var celda := capa.tile_set.tile_size
 		for c in capa.get_used_cells():
-			var fuente := capa.tile_set.get_source(capa.get_cell_source_id(c)) as TileSetAtlasSource
-			if not hojas.has(fuente.texture):
-				var hoja := fuente.texture.get_image()
-				hoja.decompress()
-				hoja.convert(Image.FORMAT_RGBA8)
-				hojas[fuente.texture] = hoja
-			var region := fuente.get_tile_texture_region(capa.get_cell_atlas_coords(c))
-			var destino := Vector2i(capa.global_position - inicio) + c * celda
-			imagen.blend_rect(hojas[fuente.texture], region, destino)
+			pintar(capa, c)
 
 	return ImageTexture.create_from_image(imagen)
+
+
+func pintar(capa: TileMapLayer, c: Vector2i) -> void:
+	if capa.get_cell_source_id(c) == -1:
+		return
+
+	var celda := capa.tile_set.tile_size
+	var fuente := capa.tile_set.get_source(capa.get_cell_source_id(c)) as TileSetAtlasSource
+	if not hojas.has(fuente.texture):
+		var hoja := fuente.texture.get_image()
+		hoja.decompress()
+		hoja.convert(Image.FORMAT_RGBA8)
+		hojas[fuente.texture] = hoja
+	var region := fuente.get_tile_texture_region(capa.get_cell_atlas_coords(c))
+	var destino := Vector2i(capa.global_position - inicio) + c * celda
+	imagen.blend_rect(hojas[fuente.texture], region, destino)
+
+
+# Repinta solo una casilla cuando algo cambia (árbol talado, bayas...)
+func actualizar_celda(c: Vector2i) -> void:
+	for capa in capas:
+		pintar(capa, c)
+	mapa.update(imagen)
 
 
 func _process(_delta: float) -> void:
