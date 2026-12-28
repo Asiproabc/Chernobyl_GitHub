@@ -1,5 +1,5 @@
 extends Node2D
-# Clic izquierdo o Espacio: usar. 1, 2, 3 o Q: cambiar. A: recoger bayas
+# Clic izquierdo o Espacio: usar. 1, 2, 3, 4 o Q: cambiar. A: recoger bayas
 
 const FLECHA = preload("res://codigo/personaje/flecha.gd")
 const INVENTARIO = preload("res://codigo/interfaz/inventario.gd")
@@ -7,10 +7,12 @@ const ICONOS = [
 	preload("res://recursos/personaje/espada.png"),
 	preload("res://recursos/personaje/arco.png"),
 	preload("res://recursos/personaje/hacha.png"),
+	preload("res://recursos/personaje/pala.png"),
 ]
 const ESPADA = 0
 const ARCO = 1
 const HACHA = 2
+const PALA = 3
 const ALTURA = Vector2(0, -10)
 const ALCANCE_ARCO = 240.0
 const AYUDA = deg_to_rad(20)      # margen para fijar la mira en un enemigo
@@ -44,6 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1: elegir(ESPADA)
 			KEY_2: elegir(ARCO)
 			KEY_3: elegir(HACHA)
+			KEY_4: elegir(PALA)
 			KEY_Q: elegir((arma + 1) % ICONOS.size())
 			KEY_A: recursos().recoger(get_parent().global_position, direccion_mirada())
 			KEY_SPACE:
@@ -139,7 +142,11 @@ func atacar(direccion: Vector2) -> void:
 		for enemigo in get_tree().get_nodes_in_group("enemigos"):
 			var hacia: Vector2 = enemigo.global_position - jugador.global_position
 			if hacia.length() < 34 and (hacia.length() < 12 or abs(direccion.angle_to(hacia)) < deg_to_rad(75)):
-				enemigo.recibir_golpe(2)
+				enemigo.recibir_golpe(4)
+	elif arma == PALA:
+		espera = 0.3
+		golpe = 0.2
+		recursos().cavar(jugador.global_position, direccion)
 	elif arma == HACHA:
 		espera = 0.45
 		golpe = 0.2
@@ -173,14 +180,22 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	# Con la pala se marca la casilla que se va a cavar
+	if arma == PALA:
+		var r := recursos()
+		var celda: Vector2i = r.casilla_delante(get_parent().global_position, direccion_mirada())
+		if r.se_puede_cavar(celda):
+			var centro := to_local(r.suelo.to_global(r.suelo.map_to_local(celda)))
+			draw_rect(Rect2(centro - Vector2(16, 16), Vector2(32, 32)), Color(1, 1, 1, 0.7), false, 1.0)
+
 	if arma == ARCO:
 		draw_set_transform(ALTURA + mira * 9, mira.angle())
 		draw_texture(ICONOS[ARCO], Vector2(-8, -8))
 		draw_set_transform(Vector2.ZERO)
 		# Línea de tiro
 		var color := Color("ff4050") if objetivo else Color(1, 1, 1, 0.75)
-		for i in range(1, 12):
-			draw_rect(Rect2(ALTURA + mira * (14 + i * 10) - Vector2(1, 1), Vector2(2, 2)), color)
+		for i in 5:
+			draw_circle(ALTURA + mira * (20 + i * 8), 1.6 - i * 0.28, color)
 		# Marco sobre el enemigo fijado
 		if is_instance_valid(objetivo):
 			var centro := to_local(objetivo.global_position + Vector2(0, -8))

@@ -22,7 +22,7 @@ const EXPLOSION = preload("res://recursos/enemigos/seta_explosion.png")
 
 
 func _ready():
-	vida = VIDA.new(3)
+	vida = VIDA.new(6)
 	add_child(vida)
 	add_to_group("enemigos")
 	actualizar_idle()

@@ -9,7 +9,7 @@ var vida
 
 
 func _ready() -> void:
-	vida = VIDA.new(4)
+	vida = VIDA.new(8)
 	add_child(vida)
 	add_to_group("enemigos")
 

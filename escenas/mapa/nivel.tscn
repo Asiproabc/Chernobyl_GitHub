@@ -199,6 +199,7 @@ shape = SubResource("Muro2")
 position = Vector2(2520, 384)
 shape = SubResource("Muro3")
 
-[node name="Recursos" type="Node" parent="." node_paths=PackedStringArray("capa")]
+[node name="Recursos" type="Node" parent="." node_paths=PackedStringArray("capa", "suelo")]
 script = ExtResource("recursos")
 capa = NodePath("../Mundo/Naturaleza")
+suelo = NodePath("../Suelo/Tiles")
