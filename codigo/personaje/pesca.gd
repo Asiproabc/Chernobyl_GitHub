@@ -3,7 +3,6 @@ extends Node2D
 
 const MAPA = preload("res://codigo/mapa_utiles.gd")
 const CANA = preload("res://recursos/personaje/cana.png")
-const PEZ = preload("res://recursos/interfaz/pez.png")
 const DIRECCIONES = {"abajo": Vector2.DOWN, "arriba": Vector2.UP, "izquierda": Vector2.LEFT, "derecha": Vector2.RIGHT}
 
 var pescando := false
@@ -13,26 +12,24 @@ var peces := 0
 var boya := Vector2.ZERO
 var lado := 1.0
 var texto: Label
+var tiempo_mensaje := 0.0
 
 
 func _ready() -> void:
 	var hud = get_tree().current_scene.get_node("HUD")
-	var icono := TextureRect.new()
-	icono.texture = PEZ
-	icono.position = Vector2(16, 64)
-	icono.scale = Vector2(3, 3)
-	hud.add_child(icono)
 	texto = Label.new()
-	texto.position = Vector2(72, 68)
+	texto.position = Vector2(16, 64)
 	texto.add_theme_font_size_override("font_size", 28)
 	texto.add_theme_constant_override("outline_size", 8)
 	texto.add_theme_color_override("font_outline_color", Color.BLACK)
-	texto.text = "0   (E: pescar)"
 	hud.add_child(texto)
 
 
 func _process(delta: float) -> void:
 	var jugador: CharacterBody2D = get_parent()
+	tiempo_mensaje -= delta
+	if tiempo_mensaje <= 0.0 and not pescando:
+		texto.text = ""
 
 	if pescando:
 		tiempo -= delta
@@ -44,7 +41,7 @@ func _process(delta: float) -> void:
 			else:
 				picando = true
 				tiempo = 1.0
-				texto.text = "%d   ¡Pica! Pulsa E" % peces
+				avisar("¡Pica! Pulsa E")
 
 	if Input.is_action_just_pressed("Pescar"):
 		if pescando:
@@ -64,7 +61,7 @@ func lanzar(jugador) -> void:
 	var destino: Vector2 = jugador.global_position + direccion * 44
 
 	if MAPA.es_agua(get_tree(), jugador.global_position) or not MAPA.es_agua(get_tree(), destino):
-		texto.text = "%d   Mira al agua desde la orilla" % peces
+		avisar("Mira al agua desde la orilla")
 		return
 
 	boya = destino
@@ -72,13 +69,19 @@ func lanzar(jugador) -> void:
 	pescando = true
 	picando = false
 	tiempo = randf_range(2.0, 4.0)
-	texto.text = "%d   Esperando..." % peces
+	avisar("Esperando...")
+
+
+# Los mensajes desaparecen solos
+func avisar(mensaje: String) -> void:
+	texto.text = mensaje
+	tiempo_mensaje = 3.0
 
 
 func terminar(mensaje := "") -> void:
 	pescando = false
 	picando = false
-	texto.text = "%d   %s" % [peces, mensaje]
+	avisar(mensaje)
 
 
 func _draw() -> void:

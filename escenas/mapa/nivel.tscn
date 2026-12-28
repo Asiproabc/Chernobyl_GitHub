@@ -135,7 +135,7 @@ collision_mask = 5
 
 [node name="Manolo" parent="Mundo" unique_id=347788307 instance=ExtResource("9_manolo")]
 y_sort_enabled = true
-position = Vector2(528, 592)
+position = Vector2(150, 408)
 
 [node name="Seta2" parent="Mundo" unique_id=71883032 instance=ExtResource("4_5xkr0")]
 y_sort_enabled = true

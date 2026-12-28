@@ -59,6 +59,15 @@ func actualizar_celda(c: Vector2i) -> void:
 	mapa.update(imagen)
 
 
+# Dibuja una construcción encima del mapa
+func pintar_imagen(textura: Texture2D, esquina: Vector2) -> void:
+	var copia := textura.get_image()
+	copia.decompress()
+	copia.convert(Image.FORMAT_RGBA8)
+	imagen.blend_rect(copia, Rect2i(Vector2i.ZERO, copia.get_size()), Vector2i(esquina - inicio))
+	mapa.update(imagen)
+
+
 func _process(_delta: float) -> void:
 	position = Vector2(get_viewport_rect().size.x - TAMANO.x - MARGEN, MARGEN)
 	# La ventana sigue al jugador sin salirse del mapa
@@ -77,6 +86,10 @@ func _draw() -> void:
 		if nodo.has_method("esta_siguiendo") and nodo.esta_siguiendo() and zona.has_point(nodo.global_position):
 			var color := Color("ff2d3d") if nodo.name.begins_with("Seta") else Color("b65cff")
 			marcar(nodo.global_position, color, escala)
+
+	var mascota: Node2D = personaje.get_parent().get_node("Manolo")
+	if zona.has_point(mascota.global_position):
+		marcar(mascota.global_position, Color("7dff4a"), escala)
 
 	marcar(personaje.global_position, Color("ffe600"), escala)
 

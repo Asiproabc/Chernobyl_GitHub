@@ -2,6 +2,8 @@ extends Node
 # Talar, despejar, recoger bayas y cavar caminos
 
 const NAVEGACION = preload("res://codigo/enemigos/navegacion.gd")
+const INVENTARIO = preload("res://codigo/interfaz/materiales.gd")
+const CONSTRUCTOR = preload("res://codigo/construccion.gd")
 
 const MADERA_POR_ARBOL = 3
 const BAYAS_POR_ARBUSTO = 2
@@ -40,37 +42,14 @@ var bayas := 0
 var golpes := {}       # celda -> golpes recibidos
 var rebrotes := {}     # celda -> segundos para que vuelvan las bayas
 var talados := {}      # celda -> segundos para que vuelva el árbol
-var texto_madera: Label
-var texto_bayas: Label
+var ocupadas := {}     # celdas con una casa encima
 
 
 func _ready() -> void:
-	texto_madera = crear_contador(preload("res://recursos/interfaz/madera.png"), 112, "")
-	texto_bayas = crear_contador(preload("res://recursos/interfaz/bayas.png"), 160, "")
-	actualizar_textos()
-
-
-func crear_contador(textura: Texture2D, y: float, texto: String) -> Label:
-	var hud := get_node("../HUD")
-	var icono := TextureRect.new()
-	icono.texture = textura
-	icono.position = Vector2(16, y)
-	icono.scale = Vector2(3, 3)
-	icono.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hud.add_child(icono)
-	var label := Label.new()
-	label.position = Vector2(72, y + 4)
-	label.add_theme_font_size_override("font_size", 28)
-	label.add_theme_constant_override("outline_size", 8)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.text = texto
-	hud.add_child(label)
-	return label
-
-
-func actualizar_textos() -> void:
-	texto_madera.text = str(madera)
-	texto_bayas.text = "%d   (A: recoger)" % bayas
+	var interfaz = INVENTARIO.new()
+	interfaz.recursos = self
+	get_node("../HUD").add_child(interfaz)
+	add_child(CONSTRUCTOR.new())
 
 
 # Celda del elemento pedido que está delante del jugador, o null
@@ -112,7 +91,6 @@ func talar(posicion: Vector2, direccion: Vector2) -> void:
 	else:
 		despejar(celda)
 		madera += MADERA_AL_DESPEJAR
-	actualizar_textos()
 
 
 # Quita del todo lo que hay en la casilla: ya no vuelve a crecer
@@ -139,7 +117,6 @@ func recoger(posicion: Vector2, direccion: Vector2) -> void:
 	cambiar(celda, ARBUSTO_VACIO)
 	rebrotes[celda] = SEGUNDOS_REBROTE
 	bayas += BAYAS_POR_ARBUSTO
-	actualizar_textos()
 
 
 # Casilla que está delante del jugador (en una de las cuatro direcciones)
@@ -161,7 +138,7 @@ func conexiones(celda: Vector2i) -> int:
 
 # Solo en hierba y sin nada encima, salvo flores
 func se_puede_cavar(celda: Vector2i) -> bool:
-	return suelo.get_cell_source_id(celda) == 0 and suelo.get_cell_atlas_coords(celda) in HIERBA \
+	return not ocupadas.has(celda) and suelo.get_cell_source_id(celda) == 0 and suelo.get_cell_atlas_coords(celda) in HIERBA \
 			and (capa.get_cell_source_id(celda) == -1 or es_flor(celda))
 
 

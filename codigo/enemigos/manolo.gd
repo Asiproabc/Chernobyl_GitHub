@@ -1,30 +1,37 @@
 extends CharacterBody2D
+# Mascota: sigue al personaje a todas partes
 
-@export var velocidad := 25.0
+const NAVEGACION = preload("res://codigo/enemigos/navegacion.gd")
 
-var jugador: Node2D = null
+@export var velocidad := 55.0
+@export var distancia_parada := 28.0
+@export var distancia_salto := 260.0  # si se queda muy atrás, aparece a su lado
 
-const VIDA = preload("res://codigo/enemigos/vida.gd")
-var vida
+var ruta := PackedVector2Array()
+var tiempo_ruta := 0.0
+var andando := false
 
-
-func _ready() -> void:
-	vida = VIDA.new(8)
-	add_child(vida)
-	add_to_group("enemigos")
-
-
-func recibir_golpe(danio: int) -> void:
-	vida.golpear(danio)
+@onready var jugador: Node2D = get_node("../Personaje")
 
 
-func _physics_process(_delta):
+func _physics_process(delta):
 	velocity = Vector2.ZERO
+	var distancia := global_position.distance_to(jugador.global_position)
 
-	if jugador != null and global_position.distance_to(jugador.global_position) > 20:
-		var direccion = global_position.direction_to(jugador.global_position)
+	if distancia > distancia_salto:
+		global_position = jugador.global_position + Vector2(-14, 4)
+		ruta.clear()
+		return
+
+	# Arranca al alejarse el jugador y para al llegar a su lado
+	if distancia > distancia_parada + 8:
+		andando = true
+	elif distancia < distancia_parada:
+		andando = false
+
+	if andando:
+		var direccion := siguiente_paso(delta)
 		velocity = direccion * velocidad
-
 		var mirando: String
 		if abs(direccion.x) > abs(direccion.y):
 			mirando = "Derecha" if direccion.x > 0 else "Izquierda"
@@ -38,15 +45,15 @@ func _physics_process(_delta):
 	move_and_slide()
 
 
-func _on_zona_deteccion_area_entered(area: Area2D) -> void:
-	if area.name == "Hurtbox":
-		jugador = area.get_parent()
+# Camino hasta el jugador rodeando árboles y casas
+func siguiente_paso(delta: float) -> Vector2:
+	tiempo_ruta -= delta
+	if tiempo_ruta <= 0.0 or ruta.is_empty():
+		tiempo_ruta = 0.3
+		var r = NAVEGACION.obtener(self, $ColisionCuerpo)
+		ruta = r.get_point_path(NAVEGACION.casilla_libre(r, global_position), NAVEGACION.casilla_libre(r, jugador.global_position), true)
 
+	while not ruta.is_empty() and global_position.distance_to(ruta[0]) < 5.0:
+		ruta.remove_at(0)
 
-func _on_zona_deteccion_area_exited(area: Area2D) -> void:
-	if area.name == "Hurtbox":
-		jugador = null
-
-
-func esta_siguiendo() -> bool:
-	return jugador != null
+	return global_position.direction_to(jugador.global_position if ruta.is_empty() else ruta[0])
