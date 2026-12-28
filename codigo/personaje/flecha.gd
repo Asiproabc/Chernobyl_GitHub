@@ -13,12 +13,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var paso := 220.0 * delta
+	var paso := 320.0 * delta
 	global_position += direccion * paso
 	recorrido += paso
 
 	for enemigo in get_tree().get_nodes_in_group("enemigos"):
-		if global_position.distance_to(enemigo.global_position + Vector2(0, -8)) < 11:
+		if global_position.distance_to(enemigo.global_position + Vector2(0, -8)) < 14:
 			# Las setas escondidas no frenan la flecha
 			var antes: int = enemigo.vida.actual
 			enemigo.recibir_golpe(1)

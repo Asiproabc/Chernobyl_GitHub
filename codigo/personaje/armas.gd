@@ -12,11 +12,20 @@ const ESPADA = 0
 const ARCO = 1
 const HACHA = 2
 const ALTURA = Vector2(0, -10)
+const ALCANCE_ARCO = 240.0
+const AYUDA = deg_to_rad(20)      # margen para fijar la mira en un enemigo
+const RATON_QUIETO_MS = 2000      # pasado este tiempo, se apunta al andar
 
 var arma := ESPADA
 var espera := 0.0
 var golpe := 0.0
 var apuntado := Vector2.DOWN
+var usa_raton := false
+var ultimo_raton := -10000
+var mira_teclado := Vector2.DOWN
+var mira := Vector2.DOWN          # hacia donde saldrá la flecha
+var objetivo: Node2D = null
+var disparando := 0               # tecla o botón que se mantiene pulsado
 
 
 func _ready() -> void:
@@ -37,10 +46,68 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: elegir(HACHA)
 			KEY_Q: elegir((arma + 1) % ICONOS.size())
 			KEY_A: recursos().recoger(get_parent().global_position, direccion_mirada())
-			KEY_SPACE: atacar(direccion_mirada())
+			KEY_SPACE:
+				if arma == ARCO:
+					disparando = KEY_SPACE
+					disparar()
+				else:
+					atacar(direccion_mirada())
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var raton: Vector2 = get_canvas_transform().affine_inverse() * event.position
-		atacar((raton - global_position - ALTURA).normalized())
+		var hacia := (raton - global_position - ALTURA).normalized()
+		usar_raton()
+		if arma == ARCO:
+			disparando = -1
+			fijar_mira(hacia)
+			atacar(mira)
+		else:
+			atacar(hacia)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.relative.length() > 0.5:
+		usar_raton()
+
+
+func usar_raton() -> void:
+	usa_raton = true
+	ultimo_raton = Time.get_ticks_msec()
+
+
+# La flecha sale siempre hacia donde señala el arco
+func disparar() -> void:
+	actualizar_mira()
+	atacar(mira)
+
+
+func actualizar_mira() -> void:
+	var velocidad: Vector2 = get_parent().velocity
+	if velocidad != Vector2.ZERO and Time.get_ticks_msec() - ultimo_raton > RATON_QUIETO_MS:
+		usa_raton = false
+		mira_teclado = velocidad.normalized()
+
+	if usa_raton:
+		fijar_mira((get_global_mouse_position() - global_position - ALTURA).normalized())
+	else:
+		fijar_mira(mira_teclado)
+
+
+# Si hay un enemigo casi en la línea de tiro, la mira se fija en él
+func fijar_mira(direccion: Vector2) -> void:
+	mira = direccion
+	objetivo = null
+	var mejor := AYUDA
+
+	for enemigo in get_tree().get_nodes_in_group("enemigos"):
+		# Ni los desactivados ni las setas escondidas
+		if not enemigo.visible or ("estado" in enemigo and not enemigo.estado in ["andar", "apareciendo"]):
+			continue
+		var hacia: Vector2 = enemigo.global_position + Vector2(0, -8) - global_position - ALTURA
+		var angulo: float = abs(direccion.angle_to(hacia))
+		if hacia.length() < ALCANCE_ARCO and angulo < mejor:
+			mejor = angulo
+			objetivo = enemigo
+			mira = hacia.normalized()
 
 
 func recursos() -> Node:
@@ -82,7 +149,7 @@ func atacar(direccion: Vector2) -> void:
 			if hacia.length() < 28 and abs(direccion.angle_to(hacia)) < deg_to_rad(60):
 				enemigo.recibir_golpe(1)
 	else:
-		espera = 0.5
+		espera = 0.35
 		var flecha = FLECHA.new()
 		flecha.direccion = direccion
 		jugador.get_parent().add_child(flecha)
@@ -92,19 +159,35 @@ func atacar(direccion: Vector2) -> void:
 func _process(delta: float) -> void:
 	espera -= delta
 	golpe -= delta
+
+	if arma == ARCO:
+		actualizar_mira()
+		# Manteniendo Espacio o el botón se sigue disparando
+		var pulsado := Input.is_physical_key_pressed(KEY_SPACE) if disparando == KEY_SPACE else Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		if disparando != 0 and pulsado:
+			atacar(mira)
+		else:
+			disparando = 0
+
 	queue_redraw()
 
 
 func _draw() -> void:
 	if arma == ARCO:
-		# El arco sigue al ratón
-		var hacia := (get_local_mouse_position() - ALTURA).normalized()
-		draw_set_transform(ALTURA + hacia * 9, hacia.angle())
+		draw_set_transform(ALTURA + mira * 9, mira.angle())
 		draw_texture(ICONOS[ARCO], Vector2(-8, -8))
-		# Puntos de mira
 		draw_set_transform(Vector2.ZERO)
-		for i in range(1, 6):
-			draw_rect(Rect2(ALTURA + hacia * (14 + i * 9) - Vector2(0.5, 0.5), Vector2(1.5, 1.5)), Color(1, 1, 1, 0.7))
+		# Línea de tiro
+		var color := Color("ff4050") if objetivo else Color(1, 1, 1, 0.75)
+		for i in range(1, 12):
+			draw_rect(Rect2(ALTURA + mira * (14 + i * 10) - Vector2(1, 1), Vector2(2, 2)), color)
+		# Marco sobre el enemigo fijado
+		if is_instance_valid(objetivo):
+			var centro := to_local(objetivo.global_position + Vector2(0, -8))
+			for esquina in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				var punto: Vector2 = centro + esquina * 11
+				draw_line(punto, punto - Vector2(esquina.x * 4, 0), color, 1.5)
+				draw_line(punto, punto - Vector2(0, esquina.y * 4), color, 1.5)
 	elif golpe > 0.0:
 		var avance := 1.0 - golpe / 0.2
 		var angulo: float = apuntado.angle() + lerpf(-1.3, 1.3, avance)
