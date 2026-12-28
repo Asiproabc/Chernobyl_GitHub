@@ -1,0 +1,54 @@
+extends TileMapLayer
+# Los árboles que tapan al jugador se vuelven semitransparentes
+
+const OPACIDAD_TAPANDO = 0.4
+const VELOCIDAD = 4.0
+
+# (fuente, columna) de los árboles: el del bosque y la palmera
+const ARBOLES = [Vector2i(0, 6), Vector2i(1, 0)]
+
+var opacidad := {}  # celda -> opacidad actual
+
+@onready var jugador: Node2D = get_node("../Personaje")
+
+
+func _process(delta: float) -> void:
+	var tapando := {}
+	var centro := local_to_map(to_local(jugador.global_position))
+	# Zona que ocupa el dibujo del personaje
+	var cuerpo := Rect2(jugador.global_position + Vector2(-7, -22), Vector2(14, 24))
+
+	for x in range(-1, 2):
+		for y in range(0, 3):
+			var celda := centro + Vector2i(x, y)
+			if not Vector2i(get_cell_source_id(celda), get_cell_atlas_coords(celda).x) in ARBOLES:
+				continue
+			var base := to_global(map_to_local(celda))
+			var copa := Rect2(base + Vector2(-14, -29), Vector2(28, 30))
+			# Solo si está detrás (más arriba que la base) y el árbol lo cubre
+			if jugador.global_position.y < base.y and copa.intersects(cuerpo):
+				tapando[celda] = true
+				if not opacidad.has(celda):
+					opacidad[celda] = 1.0
+
+	var cambiado := false
+	for celda in opacidad.keys():
+		var objetivo := OPACIDAD_TAPANDO if tapando.has(celda) else 1.0
+		var nueva := move_toward(opacidad[celda], objetivo, VELOCIDAD * delta)
+		if nueva != opacidad[celda]:
+			opacidad[celda] = nueva
+			cambiado = true
+		elif nueva == 1.0:
+			opacidad.erase(celda)
+			cambiado = true
+
+	if cambiado:
+		notify_runtime_tile_data_update()
+
+
+func _use_tile_data_runtime_update(celda: Vector2i) -> bool:
+	return opacidad.has(celda)
+
+
+func _tile_data_runtime_update(celda: Vector2i, datos: TileData) -> void:
+	datos.modulate.a = opacidad[celda]
