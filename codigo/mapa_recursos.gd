@@ -1,9 +1,14 @@
 extends Node
-# Árboles que se talan y arbustos con bayas
+# Talar, despejar, recoger bayas y cavar caminos
+
+const NAVEGACION = preload("res://codigo/enemigos/navegacion.gd")
 
 const MADERA_POR_ARBOL = 3
 const BAYAS_POR_ARBUSTO = 2
 const GOLPES_ARBOL = 3
+const MADERA_AL_DESPEJAR = 1   # troncos y arbustos dan menos
+const GOLPES_DESPEJAR = 2
+const SEGUNDOS_ARBOL = 300.0   # cinco minutos
 const SEGUNDOS_REBROTE = 150.0  # dos minutos y medio
 
 # Columnas de vegetacion.png
@@ -11,6 +16,10 @@ const ARBUSTO_VACIO = 4
 const ARBUSTO_BAYAS = 5
 const ARBOL = 6
 const TRONCO = 7
+const FLORES = [0, 1, 2, 3]
+
+# (fuente, columna) de lo que se puede golpear con el hacha
+const DEL_HACHA = [Vector2i(0, 6), Vector2i(0, 7), Vector2i(0, 4), Vector2i(0, 5), Vector2i(1, 2)]
 
 # Tiles de camino del suelo original, según sus conexiones (N=1 E=2 S=4 O=8)
 const CAMINOS = {
@@ -24,11 +33,13 @@ const VECINOS = [[Vector2i(0, -1), 1, 4], [Vector2i(1, 0), 2, 8], [Vector2i(0, 1
 
 @export var capa: TileMapLayer
 @export var suelo: TileMapLayer
+@export var sombras: TileMapLayer
 
 var madera := 0
 var bayas := 0
 var golpes := {}       # celda -> golpes recibidos
-var rebrotes := {}     # celda -> segundos que faltan
+var rebrotes := {}     # celda -> segundos para que vuelvan las bayas
+var talados := {}      # celda -> segundos para que vuelva el árbol
 var texto_madera: Label
 var texto_bayas: Label
 
@@ -63,11 +74,11 @@ func actualizar_textos() -> void:
 
 
 # Celda del elemento pedido que está delante del jugador, o null
-func delante(posicion: Vector2, direccion: Vector2, columna: int, alcance: float) -> Variant:
+func delante(posicion: Vector2, direccion: Vector2, tipos: Array, alcance: float) -> Variant:
 	var mejor = null
 	var distancia := alcance
 	for celda in capa.get_used_cells():
-		if capa.get_cell_source_id(celda) != 0 or capa.get_cell_atlas_coords(celda).x != columna:
+		if not tipo(celda) in tipos:
 			continue
 		var base := capa.to_global(capa.map_to_local(celda)) + Vector2(0, 1)
 		var hacia := base - posicion
@@ -77,23 +88,51 @@ func delante(posicion: Vector2, direccion: Vector2, columna: int, alcance: float
 	return mejor
 
 
+func tipo(celda: Vector2i) -> Vector2i:
+	return Vector2i(capa.get_cell_source_id(celda), capa.get_cell_atlas_coords(celda).x)
+
+
 func talar(posicion: Vector2, direccion: Vector2) -> void:
-	var celda = delante(posicion, direccion, ARBOL, 34.0)
+	var celda = delante(posicion, direccion, DEL_HACHA, 34.0)
 	if celda == null:
 		return
 
+	var es_arbol := tipo(celda) == Vector2i(0, ARBOL)
 	golpes[celda] = golpes.get(celda, 0) + 1
 	astillas(capa.to_global(capa.map_to_local(celda)))
 
-	if golpes[celda] >= GOLPES_ARBOL:
-		golpes.erase(celda)
+	if golpes[celda] < (GOLPES_ARBOL if es_arbol else GOLPES_DESPEJAR):
+		return
+
+	golpes.erase(celda)
+	if es_arbol:
 		cambiar(celda, TRONCO)
+		talados[celda] = SEGUNDOS_ARBOL
 		madera += MADERA_POR_ARBOL
-		actualizar_textos()
+	else:
+		despejar(celda)
+		madera += MADERA_AL_DESPEJAR
+	actualizar_textos()
+
+
+# Quita del todo lo que hay en la casilla: ya no vuelve a crecer
+func despejar(celda: Vector2i) -> void:
+	talados.erase(celda)
+	rebrotes.erase(celda)
+	golpes.erase(celda)
+	capa.erase_cell(celda)
+	sombras.erase_cell(celda)
+	get_node("../HUD/Minimapa").actualizar_celda(celda)
+
+	# Las rutas de los enemigos ya pueden pasar por aquí
+	var centro := capa.to_global(capa.map_to_local(celda))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	NAVEGACION.actualizar(centro, capa.get_world_2d())
 
 
 func recoger(posicion: Vector2, direccion: Vector2) -> void:
-	var celda = delante(posicion, direccion, ARBUSTO_BAYAS, 30.0)
+	var celda = delante(posicion, direccion, [Vector2i(0, ARBUSTO_BAYAS)], 30.0)
 	if celda == null:
 		return
 
@@ -120,10 +159,14 @@ func conexiones(celda: Vector2i) -> int:
 	return -1
 
 
-# Solo en hierba y sin nada plantado encima
+# Solo en hierba y sin nada encima, salvo flores
 func se_puede_cavar(celda: Vector2i) -> bool:
 	return suelo.get_cell_source_id(celda) == 0 and suelo.get_cell_atlas_coords(celda) in HIERBA \
-			and capa.get_cell_source_id(celda) == -1
+			and (capa.get_cell_source_id(celda) == -1 or es_flor(celda))
+
+
+func es_flor(celda: Vector2i) -> bool:
+	return capa.get_cell_source_id(celda) == 0 and capa.get_cell_atlas_coords(celda).x in FLORES
 
 
 func cavar(posicion: Vector2, direccion: Vector2) -> void:
@@ -140,6 +183,8 @@ func cavar(posicion: Vector2, direccion: Vector2) -> void:
 			mascara |= vecino[1]
 			poner_camino(otra, suyas | vecino[2])
 
+	if es_flor(celda):
+		despejar(celda)
 	poner_camino(celda, mascara)
 	astillas(suelo.to_global(suelo.map_to_local(celda)))
 
@@ -175,6 +220,13 @@ func astillas(posicion: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	for celda in talados.keys():
+		talados[celda] -= delta
+		if talados[celda] <= 0.0:
+			talados.erase(celda)
+			golpes.erase(celda)
+			cambiar(celda, ARBOL)
+
 	for celda in rebrotes.keys():
 		rebrotes[celda] -= delta
 		if rebrotes[celda] <= 0.0:

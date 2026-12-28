@@ -5,6 +5,8 @@ const CELDA = 8
 
 static var rejilla: AStarGrid2D
 static var nivel_id := 0
+static var consulta: PhysicsShapeQueryParameters2D
+static var desfase := Vector2.ZERO
 
 
 static func obtener(cuerpo: CharacterBody2D, forma: CollisionShape2D) -> AStarGrid2D:
@@ -26,19 +28,29 @@ static func obtener(cuerpo: CharacterBody2D, forma: CollisionShape2D) -> AStarGr
 	# Una casilla está bloqueada si la seta chocaría estando en ella
 	var caja := RectangleShape2D.new()
 	caja.size = (forma.shape as RectangleShape2D).size + Vector2(CELDA, CELDA)
-	var consulta := PhysicsShapeQueryParameters2D.new()
+	consulta = PhysicsShapeQueryParameters2D.new()
+	desfase = forma.position
 	consulta.shape = caja
 	consulta.collision_mask = 1
-	var espacio := cuerpo.get_world_2d().direct_space_state
-
-	for x in rejilla.region.size.x:
-		for y in rejilla.region.size.y:
-			var id := Vector2i(x, y)
-			consulta.transform = Transform2D(0, rejilla.get_point_position(id) + forma.position)
-			if not espacio.intersect_shape(consulta, 1).is_empty():
-				rejilla.set_point_solid(id)
-
+	comprobar(rejilla.region, cuerpo.get_world_2d())
 	return rejilla
+
+
+static func comprobar(zona: Rect2i, mundo: World2D) -> void:
+	var espacio := mundo.direct_space_state
+	for x in range(zona.position.x, zona.end.x):
+		for y in range(zona.position.y, zona.end.y):
+			var id := Vector2i(x, y)
+			consulta.transform = Transform2D(0, rejilla.get_point_position(id) + desfase)
+			rejilla.set_point_solid(id, not espacio.intersect_shape(consulta, 1).is_empty())
+
+
+# Vuelve a mirar una zona del mapa cuando se quita un obstáculo
+static func actualizar(centro: Vector2, mundo: World2D) -> void:
+	if rejilla == null:
+		return
+	var id := Vector2i((centro / CELDA).floor())
+	comprobar(Rect2i(id - Vector2i(4, 4), Vector2i(9, 9)).intersection(rejilla.region), mundo)
 
 
 static func casilla_libre(r: AStarGrid2D, posicion: Vector2) -> Vector2i:
