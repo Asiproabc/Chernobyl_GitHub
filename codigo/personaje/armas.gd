@@ -51,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_4: elegir(PALA)
 			KEY_Q: elegir((arma + 1) % ICONOS.size())
 			KEY_A: recursos().recoger(get_parent().global_position, direccion_mirada())
-			KEY_SPACE:
+			KEY_SPACE, KEY_F:
 				if arma == ARCO:
 					disparar()
 				else:

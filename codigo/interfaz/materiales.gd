@@ -72,6 +72,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	# Con el arco en la mano el botón no tapa los disparos (se abre con I)
+	abrir.mouse_filter = Control.MOUSE_FILTER_IGNORE if armas().arma == armas().ARCO else Control.MOUSE_FILTER_STOP
+
 	if not panel.visible:
 		return
 	panel.position = (get_viewport_rect().size - panel.size) / 2

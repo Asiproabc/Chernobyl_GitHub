@@ -25,6 +25,7 @@ func _ready() -> void:
 	total = Vector2(usado.size * celda)
 	mapa = dibujar_mapa()
 	size = TAMANO
+	mouse_filter = Control.MOUSE_FILTER_IGNORE  # no tapa los clics
 
 
 # El mapa se pinta una sola vez en una imagen; luego solo se recorta
