@@ -79,3 +79,10 @@ func recibir_danio() -> void:
 		$Animaciones.pause()
 		await get_tree().create_timer(0.8).timeout
 		get_tree().change_scene_to_file("res://escenas/interfaz/game_over.tscn")
+
+
+func curar() -> void:
+	vidas = mini(vidas + 1, VIDAS_MAXIMAS)
+	vidas_cambiadas.emit(vidas)
+	$Sprite.modulate = Color.GREEN
+	create_tween().tween_property($Sprite, "modulate", Color.WHITE, 0.4)

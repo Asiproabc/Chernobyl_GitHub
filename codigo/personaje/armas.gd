@@ -22,12 +22,14 @@ const RATON_QUIETO_MS = 2000      # pasado este tiempo, se apunta al andar
 
 var arma := ESPADA
 var flechas := 15
+var huerto := false       # modo de la pala: caminos o huerto
 var espera := 0.0
 var golpe := 0.0
 var apuntado := Vector2.DOWN
 var usa_raton := false
 var ultimo_raton := -10000
 var mira_teclado := Vector2.DOWN
+var ultima_diagonal := -1000
 var mira := Vector2.DOWN          # hacia donde saldrá la flecha
 var objetivo: Node2D = null
 
@@ -39,6 +41,9 @@ func _ready() -> void:
 
 
 func elegir(nueva: int) -> void:
+	# Volver a elegir la pala cambia entre camino y huerto
+	if nueva == PALA and arma == PALA:
+		huerto = not huerto
 	arma = nueva
 
 
@@ -51,7 +56,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_4: elegir(PALA)
 			KEY_Q: elegir((arma + 1) % ICONOS.size())
 			KEY_A: recursos().recoger(get_parent().global_position, direccion_mirada())
-			KEY_SPACE, KEY_F:
+			KEY_R: recursos().comer_algo()
+			# Mayús y Control no se bloquean al combinarlos con las flechas
+			KEY_SPACE, KEY_F, KEY_SHIFT, KEY_CTRL:
 				if arma == ARCO:
 					disparar()
 				else:
@@ -87,7 +94,12 @@ func actualizar_mira() -> void:
 	var velocidad: Vector2 = get_parent().velocity
 	if velocidad != Vector2.ZERO and Time.get_ticks_msec() - ultimo_raton > RATON_QUIETO_MS:
 		usa_raton = false
-		mira_teclado = velocidad.normalized()
+		var ahora := Time.get_ticks_msec()
+		if velocidad.x != 0 and velocidad.y != 0:
+			ultima_diagonal = ahora
+			mira_teclado = velocidad.normalized()
+		elif ahora - ultima_diagonal > 150:
+			mira_teclado = velocidad.normalized()
 
 	if usa_raton:
 		fijar_mira((get_global_mouse_position() - global_position - ALTURA).normalized())
@@ -151,7 +163,10 @@ func atacar(direccion: Vector2) -> void:
 	elif arma == PALA:
 		espera = 0.3
 		golpe = 0.2
-		recursos().cavar(jugador.global_position, direccion)
+		if huerto:
+			recursos().sembrar(jugador.global_position, direccion)
+		else:
+			recursos().cavar(jugador.global_position, direccion)
 	elif arma == HACHA:
 		espera = 0.45
 		golpe = 0.2

@@ -83,7 +83,7 @@ func casillas() -> Array:
 func se_puede() -> bool:
 	var suelo: TileMapLayer = recursos.suelo
 	for c in casillas():
-		if suelo.get_cell_source_id(c) not in [0, 1, 3] or recursos.ocupadas.has(c):
+		if suelo.get_cell_source_id(c) not in [0, 1, 3] or recursos.ocupadas.has(c) or recursos.cultivos.has(c):
 			return false
 		if recursos.capa.get_cell_source_id(c) != -1 and not recursos.es_flor(c):
 			return false

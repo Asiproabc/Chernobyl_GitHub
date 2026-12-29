@@ -10,6 +10,11 @@ const BAYAS_POR_ARBUSTO = 2
 const GOLPES_ARBOL = 3
 const MADERA_AL_DESPEJAR = 1   # troncos y arbustos dan menos
 const GOLPES_DESPEJAR = 2
+const HUERTO = preload("res://recursos/mapa/huerto.png")
+const SEGUNDOS_BROTE = 30.0
+const SEGUNDOS_COSECHA = 60.0
+const ZANAHORIAS_POR_COSECHA = 2
+const SEMILLAS_POR_COSECHA = 2
 const SEGUNDOS_ARBOL = 300.0   # cinco minutos
 const SEGUNDOS_REBROTE = 150.0  # dos minutos y medio
 
@@ -39,6 +44,9 @@ const VECINOS = [[Vector2i(0, -1), 1, 4], [Vector2i(1, 0), 2, 8], [Vector2i(0, 1
 
 var madera := 0
 var bayas := 0
+var zanahorias := 0
+var semillas := 5
+var cultivos := {}     # celda -> {tiempo, dibujo}
 var golpes := {}       # celda -> golpes recibidos
 var rebrotes := {}     # celda -> segundos para que vuelvan las bayas
 var talados := {}      # celda -> segundos para que vuelva el árbol
@@ -116,7 +124,75 @@ func despejar(celda: Vector2i) -> void:
 	NAVEGACION.actualizar(centro, capa.get_world_2d())
 
 
+func avisar(mensaje: String) -> void:
+	get_node("../Mundo/Personaje/Pesca").avisar(mensaje)
+
+
+func sembrar(posicion: Vector2, direccion: Vector2) -> void:
+	var celda := casilla_delante(posicion, direccion)
+	if not se_puede_cavar(celda):
+		return
+	if semillas <= 0:
+		avisar("No te quedan semillas")
+		return
+
+	semillas -= 1
+	if es_flor(celda):
+		despejar(celda)
+
+	var dibujo := Sprite2D.new()
+	dibujo.texture = HUERTO
+	dibujo.hframes = 3
+	dibujo.position = suelo.to_global(suelo.map_to_local(celda))
+	sombras.add_child(dibujo)  # por debajo de personajes y plantas
+	cultivos[celda] = {"tiempo": 0.0, "dibujo": dibujo}
+	astillas(dibujo.position, Color("965f38"))
+
+
+# Cosecha el huerto maduro que haya delante; devuelve si había algo
+func cosechar(posicion: Vector2, direccion: Vector2) -> bool:
+	var celda := casilla_delante(posicion, direccion)
+	if not cultivos.has(celda):
+		return false
+	if cultivos[celda].tiempo < SEGUNDOS_COSECHA:
+		avisar("Todavía está creciendo")
+		return true
+
+	cultivos[celda].dibujo.queue_free()
+	cultivos.erase(celda)
+	zanahorias += ZANAHORIAS_POR_COSECHA
+	semillas += SEMILLAS_POR_COSECHA
+	avisar("+%d zanahorias  +%d semillas" % [ZANAHORIAS_POR_COSECHA, SEMILLAS_POR_COSECHA])
+	return true
+
+
+# Cada alimento recupera una vida. alimento: "bayas", "zanahorias" o "peces"
+func comer(alimento: String) -> void:
+	var jugador = get_node("../Mundo/Personaje")
+	var origen: Node = jugador.get_node("Pesca") if alimento == "peces" else self
+	if origen.get(alimento) <= 0:
+		avisar("No tienes " + alimento)
+	elif jugador.vidas >= jugador.VIDAS_MAXIMAS:
+		avisar("Ya tienes todas las vidas")
+	else:
+		origen.set(alimento, origen.get(alimento) - 1)
+		jugador.curar()
+		avisar("+1 vida")
+
+
+# Come lo primero que tengas
+func comer_algo() -> void:
+	for alimento in ["bayas", "zanahorias"]:
+		if get(alimento) > 0:
+			comer(alimento)
+			return
+	comer("peces")
+
+
 func recoger(posicion: Vector2, direccion: Vector2) -> void:
+	if cosechar(posicion, direccion):
+		return
+
 	var celda = delante(posicion, direccion, [Vector2i(0, ARBUSTO_BAYAS)], 30.0)
 	if celda == null:
 		return
@@ -145,7 +221,7 @@ func conexiones(celda: Vector2i) -> int:
 
 # Solo en hierba y sin nada encima, salvo flores
 func se_puede_cavar(celda: Vector2i) -> bool:
-	return not ocupadas.has(celda) and suelo.get_cell_source_id(celda) == 0 and suelo.get_cell_atlas_coords(celda) in HIERBA \
+	return not ocupadas.has(celda) and not cultivos.has(celda) and suelo.get_cell_source_id(celda) == 0 and suelo.get_cell_atlas_coords(celda) in HIERBA \
 			and (capa.get_cell_source_id(celda) == -1 or es_flor(celda))
 
 
@@ -204,6 +280,10 @@ func astillas(posicion: Vector2, color := Color("d6a060")) -> void:
 
 
 func _process(delta: float) -> void:
+	for cultivo in cultivos.values():
+		cultivo.tiempo += delta
+		cultivo.dibujo.frame = 2 if cultivo.tiempo >= SEGUNDOS_COSECHA else (1 if cultivo.tiempo >= SEGUNDOS_BROTE else 0)
+
 	for celda in talados.keys():
 		talados[celda] -= delta
 		if talados[celda] <= 0.0:
