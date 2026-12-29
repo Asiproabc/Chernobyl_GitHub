@@ -67,6 +67,7 @@ func recibir_danio() -> void:
 		return
 
 	vidas -= 1
+	$Camara.temblar(5.0) if has_node("Camara") else null
 	vidas_cambiadas.emit(vidas)
 
 	# Parpadeo rojo

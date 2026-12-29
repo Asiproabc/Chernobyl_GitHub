@@ -23,8 +23,32 @@ func golpear(danio: int) -> void:
 	sprite.modulate = Color.RED
 	sprite.create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.4)
 
+	var camara := get_viewport().get_camera_2d()
+	if camara and camara.has_method("temblar"):
+		camara.temblar(4.0 if actual == 0 else 2.5)
+	chispas()
+
 	if actual == 0:
 		morir()
+
+
+func chispas() -> void:
+	var particulas := CPUParticles2D.new()
+	particulas.position = Vector2(0, -10)
+	particulas.one_shot = true
+	particulas.explosiveness = 1.0
+	particulas.amount = 12
+	particulas.lifetime = 0.25
+	particulas.spread = 180.0
+	particulas.gravity = Vector2.ZERO
+	particulas.initial_velocity_min = 50.0
+	particulas.initial_velocity_max = 90.0
+	particulas.scale_amount_min = 1.0
+	particulas.scale_amount_max = 2.5
+	particulas.color = Color("fff3a0")
+	particulas.finished.connect(particulas.queue_free)
+	add_child(particulas)
+	particulas.emitting = true
 
 
 func morir() -> void:

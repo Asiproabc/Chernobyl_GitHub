@@ -3,6 +3,7 @@ extends Control
 const TAMANO = Vector2(240, 144)
 const VENTANA = Vector2(960, 576)  # trozo del mundo que se ve (30 x 18 tiles)
 const MARGEN = 16.0
+const REDUCCION = 4     # VENTANA / TAMANO
 
 @export var personaje: Node2D
 @export var capas: Array[TileMapLayer]
@@ -12,6 +13,7 @@ var inicio: Vector2       # esquina del mundo
 var total: Vector2        # tamaño del mundo
 var zona: Rect2           # trozo que se está viendo
 var imagen: Image
+var pequena: Image
 var hojas := {}
 
 
@@ -33,7 +35,13 @@ func dibujar_mapa() -> ImageTexture:
 		for c in capa.get_used_cells():
 			pintar(capa, c)
 
-	return ImageTexture.create_from_image(imagen)
+	return ImageTexture.create_from_image(reducir())
+
+
+func reducir() -> Image:
+	pequena = imagen.duplicate()
+	pequena.resize(int(total.x) / REDUCCION, int(total.y) / REDUCCION, Image.INTERPOLATE_NEAREST)
+	return pequena
 
 
 func pintar(capa: TileMapLayer, c: Vector2i) -> void:
@@ -56,7 +64,7 @@ func pintar(capa: TileMapLayer, c: Vector2i) -> void:
 func actualizar_celda(c: Vector2i) -> void:
 	for capa in capas:
 		pintar(capa, c)
-	mapa.update(imagen)
+	mapa.update(reducir())
 
 
 # Dibuja una construcción encima del mapa
@@ -65,20 +73,21 @@ func pintar_imagen(textura: Texture2D, esquina: Vector2) -> void:
 	copia.decompress()
 	copia.convert(Image.FORMAT_RGBA8)
 	imagen.blend_rect(copia, Rect2i(Vector2i.ZERO, copia.get_size()), Vector2i(esquina - inicio))
-	mapa.update(imagen)
+	mapa.update(reducir())
 
 
 func _process(_delta: float) -> void:
 	position = Vector2(get_viewport_rect().size.x - TAMANO.x - MARGEN, MARGEN)
-	# La ventana sigue al jugador sin salirse del mapa
+	# La ventana sigue al jugador sin salirse del mapa, a saltos de un píxel del visor
 	var esquina := personaje.global_position - inicio - VENTANA / 2
-	zona = Rect2(inicio + esquina.clamp(Vector2.ZERO, (total - VENTANA).max(Vector2.ZERO)), VENTANA)
+	esquina = esquina.clamp(Vector2.ZERO, (total - VENTANA).max(Vector2.ZERO))
+	zona = Rect2(inicio + (esquina / REDUCCION).round() * REDUCCION, VENTANA)
 	queue_redraw()
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2(-4, -4), TAMANO + Vector2(8, 8)), Color("1c1e22"))
-	draw_texture_rect_region(mapa, Rect2(Vector2.ZERO, TAMANO), Rect2(zona.position - inicio, zona.size))
+	draw_texture_rect_region(mapa, Rect2(Vector2.ZERO, TAMANO), Rect2((zona.position - inicio) / REDUCCION, TAMANO))
 	var escala := TAMANO / zona.size
 
 	# Enemigos: solo los que estan siguiendo al jugador
@@ -95,6 +104,6 @@ func _draw() -> void:
 
 
 func marcar(posicion: Vector2, color: Color, escala: Vector2) -> void:
-	var punto := (posicion - zona.position) * escala
+	var punto := ((posicion - inicio) / REDUCCION).round() - (zona.position - inicio) / REDUCCION
 	draw_rect(Rect2(punto - Vector2(4, 4), Vector2(8, 8)), Color.BLACK)
 	draw_rect(Rect2(punto - Vector2(3, 3), Vector2(6, 6)), color)

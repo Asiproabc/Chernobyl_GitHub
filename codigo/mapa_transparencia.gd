@@ -8,6 +8,7 @@ const VELOCIDAD = 4.0
 const ARBOLES = [Vector2i(0, 6), Vector2i(1, 0)]
 
 var opacidad := {}  # celda -> opacidad actual
+var sacudidas := {} # celda -> segundos que le quedan temblando
 
 @onready var jugador: Node2D = get_node("../Personaje")
 
@@ -42,13 +43,26 @@ func _process(delta: float) -> void:
 			opacidad.erase(celda)
 			cambiado = true
 
+	for celda in sacudidas.keys():
+		sacudidas[celda] -= delta
+		if sacudidas[celda] <= 0.0:
+			sacudidas.erase(celda)
+		cambiado = true
+
 	if cambiado:
 		notify_runtime_tile_data_update()
 
 
+func sacudir(celda: Vector2i) -> void:
+	sacudidas[celda] = 0.25
+
+
 func _use_tile_data_runtime_update(celda: Vector2i) -> bool:
-	return opacidad.has(celda)
+	return opacidad.has(celda) or sacudidas.has(celda)
 
 
 func _tile_data_runtime_update(celda: Vector2i, datos: TileData) -> void:
-	datos.modulate.a = opacidad[celda]
+	datos.modulate.a = opacidad.get(celda, 1.0)
+	if sacudidas.has(celda):
+		# Vaivén de lado a lado
+		datos.texture_origin.x += int(round(sin(sacudidas[celda] * 70.0) * 2.0))

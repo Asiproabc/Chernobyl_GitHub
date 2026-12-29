@@ -78,7 +78,14 @@ func talar(posicion: Vector2, direccion: Vector2) -> void:
 
 	var es_arbol := tipo(celda) == Vector2i(0, ARBOL)
 	golpes[celda] = golpes.get(celda, 0) + 1
-	astillas(capa.to_global(capa.map_to_local(celda)))
+	var sitio := capa.to_global(capa.map_to_local(celda))
+	astillas(sitio)
+	if es_arbol:
+		astillas(sitio + Vector2(0, -20), Color("88e620"))  # hojas
+	capa.sacudir(celda)
+	var camara := get_viewport().get_camera_2d()
+	if camara and camara.has_method("temblar"):
+		camara.temblar(4.0 if golpes[celda] >= (GOLPES_ARBOL if es_arbol else GOLPES_DESPEJAR) else 2.5)
 
 	if golpes[celda] < (GOLPES_ARBOL if es_arbol else GOLPES_DESPEJAR):
 		return
@@ -176,7 +183,7 @@ func cambiar(celda: Vector2i, columna: int) -> void:
 	get_node("../HUD/Minimapa").actualizar_celda(celda)
 
 
-func astillas(posicion: Vector2) -> void:
+func astillas(posicion: Vector2, color := Color("d6a060")) -> void:
 	var particulas := CPUParticles2D.new()
 	particulas.position = posicion
 	particulas.z_index = 10
@@ -190,7 +197,7 @@ func astillas(posicion: Vector2) -> void:
 	particulas.gravity = Vector2(0, 160)
 	particulas.scale_amount_min = 1.5
 	particulas.scale_amount_max = 2.5
-	particulas.color = Color("d6a060")
+	particulas.color = color
 	particulas.finished.connect(particulas.queue_free)
 	get_parent().add_child(particulas)
 	particulas.emitting = true
