@@ -32,5 +32,9 @@ func _draw() -> void:
 		var elegida: bool = armas.arma == i
 		draw_rect(Rect2(x, 0, HUECO, HUECO), Color("f5e04a") if elegida else Color("1c1e22"))
 		draw_rect(Rect2(x + 4, 4, HUECO - 8, HUECO - 8), Color("a6aab0") if elegida else Color("6a6e74"))
-		draw_texture_rect(armas.ICONOS[i], Rect2(x + 8, 8, 48, 48), false)
+		draw_texture_rect(armas.icono(i), Rect2(x + 8, 8, 48, 48), false)
+		if i == armas.ARCO:
+			# Flechas que quedan
+			draw_string_outline(fuente, Vector2(x, 57), str(armas.flechas), HORIZONTAL_ALIGNMENT_RIGHT, HUECO - 7, 16, 6, Color.BLACK)
+			draw_string(fuente, Vector2(x, 57), str(armas.flechas), HORIZONTAL_ALIGNMENT_RIGHT, HUECO - 7, 16, Color.WHITE)
 		draw_string(fuente, Vector2(x + 7, 19), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.BLACK)

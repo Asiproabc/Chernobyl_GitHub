@@ -1,6 +1,7 @@
 extends Sprite2D
 
 const TEXTURA = preload("res://recursos/personaje/flecha.png")
+const ALCANCE = 130.0
 
 var direccion := Vector2.RIGHT
 var recorrido := 0.0
@@ -26,5 +27,7 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 				return
 
-	if recorrido > 240:
+	# Se desvanece al final de su alcance
+	modulate.a = clampf((ALCANCE - recorrido) / 30.0, 0.0, 1.0)
+	if recorrido >= ALCANCE:
 		queue_free()

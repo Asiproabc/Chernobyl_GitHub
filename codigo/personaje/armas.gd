@@ -9,16 +9,19 @@ const ICONOS = [
 	preload("res://recursos/personaje/hacha.png"),
 	preload("res://recursos/personaje/pala.png"),
 ]
+const ARCO_GRIS = preload("res://recursos/personaje/arco_gris.png")
 const ESPADA = 0
 const ARCO = 1
 const HACHA = 2
 const PALA = 3
 const ALTURA = Vector2(0, -10)
-const ALCANCE_ARCO = 240.0
+const ALCANCE_ARCO = 130.0        # unas cuatro casillas
+const FLECHAS_POR_MADERA = 5
 const AYUDA = deg_to_rad(20)      # margen para fijar la mira en un enemigo
 const RATON_QUIETO_MS = 2000      # pasado este tiempo, se apunta al andar
 
 var arma := ESPADA
+var flechas := 15
 var espera := 0.0
 var golpe := 0.0
 var apuntado := Vector2.DOWN
@@ -27,7 +30,6 @@ var ultimo_raton := -10000
 var mira_teclado := Vector2.DOWN
 var mira := Vector2.DOWN          # hacia donde saldrá la flecha
 var objetivo: Node2D = null
-var disparando := 0               # tecla o botón que se mantiene pulsado
 
 
 func _ready() -> void:
@@ -51,7 +53,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_A: recursos().recoger(get_parent().global_position, direccion_mirada())
 			KEY_SPACE:
 				if arma == ARCO:
-					disparando = KEY_SPACE
 					disparar()
 				else:
 					atacar(direccion_mirada())
@@ -60,7 +61,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var hacia := (raton - global_position - ALTURA).normalized()
 		usar_raton()
 		if arma == ARCO:
-			disparando = -1
 			fijar_mira(hacia)
 			atacar(mira)
 		else:
@@ -121,9 +121,14 @@ func direccion_mirada() -> Vector2:
 	return {"abajo": Vector2.DOWN, "arriba": Vector2.UP, "izquierda": Vector2.LEFT, "derecha": Vector2.RIGHT}[get_parent().ultima_direccion]
 
 
+# El icono del arco se ve gris cuando no quedan flechas
+func icono(i: int) -> Texture2D:
+	return ARCO_GRIS if i == ARCO and flechas <= 0 else ICONOS[i]
+
+
 func atacar(direccion: Vector2) -> void:
 	var jugador = get_parent()
-	if espera > 0.0 or jugador.vidas <= 0:
+	if espera > 0.0 or jugador.vidas <= 0 or (arma == ARCO and flechas <= 0):
 		return
 
 	if jugador.get_node("Pesca").pescando:
@@ -157,6 +162,7 @@ func atacar(direccion: Vector2) -> void:
 				enemigo.recibir_golpe(1)
 	else:
 		espera = 0.35
+		flechas -= 1
 		var flecha = FLECHA.new()
 		flecha.direccion = direccion
 		jugador.get_parent().add_child(flecha)
@@ -169,13 +175,6 @@ func _process(delta: float) -> void:
 
 	if arma == ARCO:
 		actualizar_mira()
-		# Manteniendo Espacio o el botón se sigue disparando
-		var pulsado := Input.is_physical_key_pressed(KEY_SPACE) if disparando == KEY_SPACE else Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-		if disparando != 0 and pulsado:
-			atacar(mira)
-		else:
-			disparando = 0
-
 	queue_redraw()
 
 
@@ -190,8 +189,10 @@ func _draw() -> void:
 
 	if arma == ARCO:
 		draw_set_transform(ALTURA + mira * 9, mira.angle())
-		draw_texture(ICONOS[ARCO], Vector2(-8, -8))
+		draw_texture(icono(ARCO), Vector2(-8, -8))
 		draw_set_transform(Vector2.ZERO)
+		if flechas <= 0:
+			return
 		# Línea de tiro
 		var color := Color("ff4050") if objetivo else Color(1, 1, 1, 0.75)
 		for i in 5:

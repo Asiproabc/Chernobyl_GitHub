@@ -5,13 +5,15 @@ const ICONOS = [
 	preload("res://recursos/interfaz/madera.png"),
 	preload("res://recursos/interfaz/bayas.png"),
 	preload("res://recursos/interfaz/pez.png"),
+	preload("res://recursos/personaje/flecha.png"),
 ]
-const NOMBRES = ["Madera", "Bayas", "Peces"]
+const NOMBRES = ["Madera", "Bayas", "Peces", "Flechas"]
 const HUECO = 88.0
 
 var recursos
 var abrir: Button
 var fabricar: Button
+var flechas: Button
 var panel: Panel
 
 
@@ -22,7 +24,7 @@ func _ready() -> void:
 	abrir.pressed.connect(alternar)
 
 	panel = Panel.new()
-	panel.size = Vector2(320, 240)
+	panel.size = Vector2(420, 290)
 	panel.visible = false
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color("6a6e74")
@@ -32,10 +34,16 @@ func _ready() -> void:
 	add_child(panel)
 	panel.draw.connect(dibujar)
 
-	fabricar = boton("Casa de madera: 10 (C)", Vector2(16, 140), Vector2(288, 44), panel)
+	fabricar = boton("Casa de madera: 10 (C)", Vector2(16, 140), Vector2(388, 44), panel)
 	fabricar.pressed.connect(func():
 		panel.visible = false
 		get_tree().get_first_node_in_group("constructor").alternar())
+
+	flechas = boton("5 flechas: 1 madera", Vector2(16, 192), Vector2(388, 44), panel)
+	flechas.pressed.connect(func():
+		if recursos.madera >= 1:
+			recursos.madera -= 1
+			armas().flechas += armas().FLECHAS_POR_MADERA)
 
 
 # Sin foco, para que Espacio no pulse los botones
@@ -47,6 +55,10 @@ func boton(texto: String, donde: Vector2, medida: Vector2, padre: Control = self
 	b.focus_mode = Control.FOCUS_NONE
 	padre.add_child(b)
 	return b
+
+
+func armas() -> Node:
+	return get_node("../../Mundo/Personaje/Armas")
 
 
 func alternar() -> void:
@@ -64,13 +76,14 @@ func _process(_delta: float) -> void:
 		return
 	panel.position = (get_viewport_rect().size - panel.size) / 2
 	fabricar.disabled = recursos.madera < 10
+	flechas.disabled = recursos.madera < 1
 	panel.queue_redraw()
 
 
 func dibujar() -> void:
 	var fuente := get_theme_default_font()
 	var pesca = get_node("../../Mundo/Personaje/Pesca")
-	var cantidades := [recursos.madera, recursos.bayas, pesca.peces]
+	var cantidades := [recursos.madera, recursos.bayas, pesca.peces, armas().flechas]
 	panel.draw_string(fuente, Vector2(16, 30), "Materiales", HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
 	for i in ICONOS.size():
 		var x := 16.0 + i * (HUECO + 12)
@@ -78,4 +91,4 @@ func dibujar() -> void:
 		panel.draw_texture_rect(ICONOS[i], Rect2(x + 20, 46, 48, 48), false)
 		panel.draw_string(fuente, Vector2(x, 110), NOMBRES[i], HORIZONTAL_ALIGNMENT_CENTER, HUECO, 14, Color.BLACK)
 		panel.draw_string(fuente, Vector2(x, 127), str(cantidades[i]), HORIZONTAL_ALIGNMENT_CENTER, HUECO, 18, Color.BLACK)
-	panel.draw_string(fuente, Vector2(16, 210), "A: recoger bayas    E: pescar", HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
+	panel.draw_string(fuente, Vector2(16, 266), "A: recoger bayas    E: pescar", HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
