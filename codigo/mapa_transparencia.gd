@@ -5,7 +5,7 @@ const OPACIDAD_TAPANDO = 0.4
 const VELOCIDAD = 4.0
 
 # (fuente, columna) de los árboles: el del bosque y la palmera
-const ARBOLES = [Vector2i(0, 6), Vector2i(1, 0)]
+const ARBOLES = [Vector2i(0, 6), Vector2i(1, 5), Vector2i(1, 6)]
 
 var opacidad := {}  # celda -> opacidad actual
 var sacudidas := {} # celda -> segundos que le quedan temblando

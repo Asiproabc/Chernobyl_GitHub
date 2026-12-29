@@ -26,7 +26,8 @@ const TRONCO = 7
 const FLORES = [0, 1, 2, 3]
 
 # (fuente, columna) de lo que se puede golpear con el hacha
-const DEL_HACHA = [Vector2i(0, 6), Vector2i(0, 7), Vector2i(0, 4), Vector2i(0, 5), Vector2i(1, 2)]
+const ARBOLES = [Vector2i(0, 6), Vector2i(1, 5), Vector2i(1, 6)]  # roble y palmeras
+const DEL_HACHA = ARBOLES + [Vector2i(0, 4), Vector2i(0, 5), Vector2i(0, 7), Vector2i(1, 4), Vector2i(1, 7)]
 
 # Tiles de camino del suelo original, según sus conexiones (N=1 E=2 S=4 O=8)
 const CAMINOS = {
@@ -35,6 +36,9 @@ const CAMINOS = {
 	Vector2i(1, 2): 8, Vector2i(2, 2): 9, Vector2i(3, 2): 2,
 }
 const HIERBA = [Vector2i(1, 1), Vector2i(0, 3)]
+const ARENA = [Vector2i(5, 1), Vector2i(4, 3)]
+const PASO = Vector2i(8, 3)          # donde acaba la hierba y empieza la arena
+const CAMINO_PASO = Vector2i(2, 3)   # camino de tierra que pasa a arena
 const FUENTE_CAMINO = 3
 const VECINOS = [[Vector2i(0, -1), 1, 4], [Vector2i(1, 0), 2, 8], [Vector2i(0, 1), 4, 1], [Vector2i(-1, 0), 8, 2]]
 
@@ -49,7 +53,7 @@ var semillas := 5
 var cultivos := {}     # celda -> {tiempo, dibujo}
 var golpes := {}       # celda -> golpes recibidos
 var rebrotes := {}     # celda -> segundos para que vuelvan las bayas
-var talados := {}      # celda -> segundos para que vuelva el árbol
+var talados := {}      # celda -> {queda, arbol}
 var ocupadas := {}     # celdas con una casa encima
 
 
@@ -84,12 +88,13 @@ func talar(posicion: Vector2, direccion: Vector2) -> void:
 	if celda == null:
 		return
 
-	var es_arbol := tipo(celda) == Vector2i(0, ARBOL)
+	var es_arbol := tipo(celda) in ARBOLES
 	golpes[celda] = golpes.get(celda, 0) + 1
 	var sitio := capa.to_global(capa.map_to_local(celda))
 	astillas(sitio)
 	if es_arbol:
 		astillas(sitio + Vector2(0, -20), Color("88e620"))  # hojas
+
 	capa.sacudir(celda)
 	var camara := get_viewport().get_camera_2d()
 	if camara and camara.has_method("temblar"):
@@ -100,8 +105,9 @@ func talar(posicion: Vector2, direccion: Vector2) -> void:
 
 	golpes.erase(celda)
 	if es_arbol:
-		cambiar(celda, TRONCO)
-		talados[celda] = SEGUNDOS_ARBOL
+		var arbol := tipo(celda)
+		talados[celda] = {"queda": SEGUNDOS_ARBOL, "arbol": arbol}
+		cambiar(celda, Vector2i(arbol.x, TRONCO))  # el tronco está en la misma columna
 		madera += MADERA_POR_ARBOL
 	else:
 		despejar(celda)
@@ -130,7 +136,7 @@ func avisar(mensaje: String) -> void:
 
 func sembrar(posicion: Vector2, direccion: Vector2) -> void:
 	var celda := casilla_delante(posicion, direccion)
-	if not se_puede_cavar(celda):
+	if not se_puede_cavar(celda) or not suelo.get_cell_atlas_coords(celda) in HIERBA:
 		return
 	if semillas <= 0:
 		avisar("No te quedan semillas")
@@ -197,7 +203,7 @@ func recoger(posicion: Vector2, direccion: Vector2) -> void:
 	if celda == null:
 		return
 
-	cambiar(celda, ARBUSTO_VACIO)
+	cambiar(celda, Vector2i(0, ARBUSTO_VACIO))
 	rebrotes[celda] = SEGUNDOS_REBROTE
 	bayas += BAYAS_POR_ARBUSTO
 
@@ -213,20 +219,32 @@ func conexiones(celda: Vector2i) -> int:
 	var tile := suelo.get_cell_atlas_coords(celda)
 	match suelo.get_cell_source_id(celda):
 		0:
-			return CAMINOS.get(tile, -1)
+			if tile == CAMINO_PASO:
+				return 10
+			if tile == PASO or tile in ARENA:
+				return -1
+			# Los caminos de arena están cuatro columnas a la derecha
+			return CAMINOS.get(Vector2i(tile.x % 4, tile.y) if tile.x < 8 else tile, -1)
 		FUENTE_CAMINO:
-			return tile.y * 4 + tile.x
+			return tile.y * 4 + tile.x % 4
 	return -1
 
 
-# Solo en hierba y sin nada encima, salvo flores
+func es_arena(celda: Vector2i) -> bool:
+	var tile := suelo.get_cell_atlas_coords(celda)
+	return suelo.get_cell_source_id(celda) in [0, FUENTE_CAMINO] and tile.x >= 4 and tile.x < 8
+
+
+# En hierba o arena y sin nada encima, salvo flores y conchas
 func se_puede_cavar(celda: Vector2i) -> bool:
-	return not ocupadas.has(celda) and not cultivos.has(celda) and suelo.get_cell_source_id(celda) == 0 and suelo.get_cell_atlas_coords(celda) in HIERBA \
+	var tile := suelo.get_cell_atlas_coords(celda)
+	return not ocupadas.has(celda) and not cultivos.has(celda) and suelo.get_cell_source_id(celda) == 0 \
+			and (tile in HIERBA or tile in ARENA or tile == PASO) \
 			and (capa.get_cell_source_id(celda) == -1 or es_flor(celda))
 
 
 func es_flor(celda: Vector2i) -> bool:
-	return capa.get_cell_source_id(celda) == 0 and capa.get_cell_atlas_coords(celda).x in FLORES
+	return capa.get_cell_source_id(celda) >= 0 and capa.get_cell_atlas_coords(celda).x in FLORES
 
 
 func cavar(posicion: Vector2, direccion: Vector2) -> void:
@@ -234,14 +252,19 @@ func cavar(posicion: Vector2, direccion: Vector2) -> void:
 	if not se_puede_cavar(celda):
 		return
 
+	var es_paso := suelo.get_cell_atlas_coords(celda) == PASO
 	var mascara := 0
 	for vecino in VECINOS:
 		var otra: Vector2i = celda + vecino[0]
 		var suyas := conexiones(otra)
-		if suyas >= 0:
+		# El paso de hierba a arena solo cruza en horizontal
+		var vertical: bool = vecino[0].y != 0
+		var otra_es_paso := suelo.get_cell_atlas_coords(otra) == CAMINO_PASO
+		if suyas >= 0 and not (vertical and (es_paso or otra_es_paso)):
 			# Se une al camino de al lado
 			mascara |= vecino[1]
-			poner_camino(otra, suyas | vecino[2])
+			if not otra_es_paso:
+				poner_camino(otra, suyas | vecino[2])
 
 	if es_flor(celda):
 		despejar(celda)
@@ -250,12 +273,17 @@ func cavar(posicion: Vector2, direccion: Vector2) -> void:
 
 
 func poner_camino(celda: Vector2i, mascara: int) -> void:
-	suelo.set_cell(celda, FUENTE_CAMINO, Vector2i(mascara % 4, mascara / 4))
+	if suelo.get_cell_atlas_coords(celda) == PASO:
+		suelo.set_cell(celda, 0, CAMINO_PASO)
+	else:
+		var columna := mascara % 4 + (4 if es_arena(celda) or suelo.get_cell_atlas_coords(celda) in ARENA else 0)
+		suelo.set_cell(celda, FUENTE_CAMINO, Vector2i(columna, mascara / 4))
 	get_node("../HUD/Minimapa").actualizar_celda(celda)
 
 
-func cambiar(celda: Vector2i, columna: int) -> void:
-	capa.set_cell(celda, 0, Vector2i(columna, 0))
+# nuevo = (fuente, columna)
+func cambiar(celda: Vector2i, nuevo: Vector2i) -> void:
+	capa.set_cell(celda, nuevo.x, Vector2i(nuevo.y, 0))
 	get_node("../HUD/Minimapa").actualizar_celda(celda)
 
 
@@ -285,14 +313,15 @@ func _process(delta: float) -> void:
 		cultivo.dibujo.frame = 2 if cultivo.tiempo >= SEGUNDOS_COSECHA else (1 if cultivo.tiempo >= SEGUNDOS_BROTE else 0)
 
 	for celda in talados.keys():
-		talados[celda] -= delta
-		if talados[celda] <= 0.0:
+		talados[celda].queda -= delta
+		if talados[celda].queda <= 0.0:
+			var arbol: Vector2i = talados[celda].arbol
 			talados.erase(celda)
 			golpes.erase(celda)
-			cambiar(celda, ARBOL)
+			cambiar(celda, arbol)
 
 	for celda in rebrotes.keys():
 		rebrotes[celda] -= delta
 		if rebrotes[celda] <= 0.0:
 			rebrotes.erase(celda)
-			cambiar(celda, ARBUSTO_BAYAS)
+			cambiar(celda, Vector2i(0, ARBUSTO_BAYAS))
