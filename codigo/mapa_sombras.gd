@@ -6,7 +6,7 @@ extends TileMapLayer
 const SOMBRAS = {
 	Vector2i(0, 0): [0, 8, 0], Vector2i(0, 1): [0, 8, 0], Vector2i(0, 2): [0, 8, 0], Vector2i(0, 3): [0, 8, 0],
 	Vector2i(0, 4): [0, 9, 0], Vector2i(0, 5): [0, 9, 0], Vector2i(0, 6): [0, 10, 0], Vector2i(0, 7): [0, 10, 0],
-	Vector2i(1, 0): [1, 8, 0], Vector2i(1, 1): [1, 8, 0], Vector2i(1, 2): [1, 8, 0], Vector2i(1, 3): [1, 8, 0],
+	Vector2i(1, 3): [1, 8, 0],  # caracola (las almejas y la estrella no llevan)
 	Vector2i(1, 4): [1, 8, 0], Vector2i(1, 5): [1, 9, 1], Vector2i(1, 6): [1, 9, 1], Vector2i(1, 7): [1, 9, 0],
 }
 
