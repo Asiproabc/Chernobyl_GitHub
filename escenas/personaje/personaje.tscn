@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://d3y6je004g8fj"]
 
+[ext_resource type="Script" path="res://codigo/personaje/barra_vida.gd" id="barra"]
 [ext_resource type="Script" path="res://codigo/personaje/armas.gd" id="armas"]
 [ext_resource type="Texture2D" path="res://recursos/personaje/prota_nadar.png" id="nado"]
 [ext_resource type="Script" path="res://codigo/personaje/pesca.gd" id="pesca"]
@@ -273,3 +274,6 @@ script = ExtResource("pesca")
 y_sort_enabled = false
 z_index = 1
 script = ExtResource("armas")
+
+[node name="BarraVida" type="Node2D" parent="."]
+script = ExtResource("barra")

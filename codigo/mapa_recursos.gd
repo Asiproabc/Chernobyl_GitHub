@@ -44,13 +44,6 @@ const VECINOS = [
 	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
 ]
-# (fuente, columna) de cada elemento -> [fuente, columna y variante] de su sombra
-const SOMBRAS = {
-	Vector2i(0, 0): [0, 8, 0], Vector2i(0, 1): [0, 8, 0], Vector2i(0, 2): [0, 8, 0], Vector2i(0, 3): [0, 8, 0],
-	Vector2i(0, 4): [0, 9, 0], Vector2i(0, 5): [0, 9, 0], Vector2i(0, 6): [0, 10, 0], Vector2i(0, 7): [0, 10, 0],
-	Vector2i(1, 0): [1, 8, 0], Vector2i(1, 1): [1, 8, 0], Vector2i(1, 2): [1, 8, 0], Vector2i(1, 3): [1, 8, 0],
-	Vector2i(1, 4): [1, 8, 0], Vector2i(1, 5): [1, 9, 1], Vector2i(1, 6): [1, 9, 1], Vector2i(1, 7): [1, 9, 0],
-}
 
 @export var capa: TileMapLayer
 @export var suelo: TileMapLayer
@@ -72,10 +65,6 @@ func _ready() -> void:
 	for m in 256:
 		if forma(m) == m:
 			piezas.append(m)
-	# Todo lo que hay plantado tiene su sombra, se haya puesto como se haya puesto
-	for celda in capa.get_used_cells():
-		poner_sombra(celda)
-
 	var interfaz = INVENTARIO.new()
 	interfaz.recursos = self
 	get_node("../HUD").add_child(interfaz)
@@ -304,16 +293,10 @@ func cavar(posicion: Vector2, direccion: Vector2) -> void:
 	astillas(suelo.to_global(suelo.map_to_local(celda)))
 
 
-func poner_sombra(celda: Vector2i) -> void:
-	var sombra = SOMBRAS.get(tipo(celda))
-	if sombra:
-		sombras.set_cell(celda, sombra[0], Vector2i(sombra[1], 0), sombra[2])
-
-
 # nuevo = (fuente, columna)
 func cambiar(celda: Vector2i, nuevo: Vector2i) -> void:
 	capa.set_cell(celda, nuevo.x, Vector2i(nuevo.y, 0))
-	poner_sombra(celda)
+	sombras.poner(celda)
 	get_node("../HUD/Minimapa").actualizar_celda(celda)
 
 
