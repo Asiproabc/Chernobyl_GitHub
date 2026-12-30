@@ -29,18 +29,28 @@ const FLORES = [0, 1, 2, 3]
 const ARBOLES = [Vector2i(0, 6), Vector2i(1, 5), Vector2i(1, 6)]  # roble y palmeras
 const DEL_HACHA = ARBOLES + [Vector2i(0, 4), Vector2i(0, 5), Vector2i(0, 7), Vector2i(1, 4), Vector2i(1, 7)]
 
-# Tiles de camino del suelo original, según sus conexiones (N=1 E=2 S=4 O=8)
-const CAMINOS = {
-	Vector2i(0, 0): 6, Vector2i(1, 0): 10, Vector2i(2, 0): 12, Vector2i(3, 0): 0,
-	Vector2i(0, 1): 5, Vector2i(2, 1): 4, Vector2i(3, 1): 1, Vector2i(0, 2): 3,
-	Vector2i(1, 2): 8, Vector2i(2, 2): 9, Vector2i(3, 2): 2,
-}
+# Posiciones (en tierra_arena.png) de los caminos pintados a mano
+const PINTADOS = [
+	Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(0, 1), Vector2i(2, 1),
+	Vector2i(3, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(1, 3),
+]
 const HIERBA = [Vector2i(1, 1), Vector2i(0, 3)]
 const ARENA = [Vector2i(5, 1), Vector2i(4, 3)]
 const PASO = Vector2i(8, 3)          # donde acaba la hierba y empieza la arena
 const CAMINO_PASO = Vector2i(2, 3)   # camino de tierra que pasa a arena
 const FUENTE_CAMINO = 3
-const VECINOS = [[Vector2i(0, -1), 1, 4], [Vector2i(1, 0), 2, 8], [Vector2i(0, 1), 4, 1], [Vector2i(-1, 0), 8, 2]]
+# Las ocho casillas de alrededor, en el orden de sus bits: N NE E SE S SO O NO
+const VECINOS = [
+	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
+	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
+]
+# (fuente, columna) de cada elemento -> [fuente, columna y variante] de su sombra
+const SOMBRAS = {
+	Vector2i(0, 0): [0, 8, 0], Vector2i(0, 1): [0, 8, 0], Vector2i(0, 2): [0, 8, 0], Vector2i(0, 3): [0, 8, 0],
+	Vector2i(0, 4): [0, 9, 0], Vector2i(0, 5): [0, 9, 0], Vector2i(0, 6): [0, 10, 0], Vector2i(0, 7): [0, 10, 0],
+	Vector2i(1, 0): [1, 8, 0], Vector2i(1, 1): [1, 8, 0], Vector2i(1, 2): [1, 8, 0], Vector2i(1, 3): [1, 8, 0],
+	Vector2i(1, 4): [1, 8, 0], Vector2i(1, 5): [1, 9, 1], Vector2i(1, 6): [1, 9, 1], Vector2i(1, 7): [1, 9, 0],
+}
 
 @export var capa: TileMapLayer
 @export var suelo: TileMapLayer
@@ -52,12 +62,20 @@ var zanahorias := 0
 var semillas := 5
 var cultivos := {}     # celda -> {tiempo, dibujo}
 var golpes := {}       # celda -> golpes recibidos
+var piezas := []       # las 47 formas de camino, en el orden de camino.png
 var rebrotes := {}     # celda -> segundos para que vuelvan las bayas
 var talados := {}      # celda -> {queda, arbol}
 var ocupadas := {}     # celdas con una casa encima
 
 
 func _ready() -> void:
+	for m in 256:
+		if forma(m) == m:
+			piezas.append(m)
+	# Todo lo que hay plantado tiene su sombra, se haya puesto como se haya puesto
+	for celda in capa.get_used_cells():
+		poner_sombra(celda)
+
 	var interfaz = INVENTARIO.new()
 	interfaz.recursos = self
 	get_node("../HUD").add_child(interfaz)
@@ -214,25 +232,48 @@ func casilla_delante(posicion: Vector2, direccion: Vector2) -> Vector2i:
 	return suelo.local_to_map(suelo.to_local(posicion)) + paso
 
 
-# Conexiones del camino en esa casilla, o -1 si no hay camino
-func conexiones(celda: Vector2i) -> int:
+func es_camino(celda: Vector2i) -> bool:
 	var tile := suelo.get_cell_atlas_coords(celda)
 	match suelo.get_cell_source_id(celda):
-		0:
-			if tile == CAMINO_PASO:
-				return 10
-			if tile == PASO or tile in ARENA:
-				return -1
-			# Los caminos de arena están cuatro columnas a la derecha
-			return CAMINOS.get(Vector2i(tile.x % 4, tile.y) if tile.x < 8 else tile, -1)
 		FUENTE_CAMINO:
-			return tile.y * 4 + tile.x % 4
-	return -1
+			return true
+		0:
+			return tile == CAMINO_PASO or tile in PINTADOS or tile - Vector2i(4, 0) in PINTADOS
+	return false
+
+
+# Terreno bajo el camino: 0 hierba, 1 arena, 2 paso de una a otra
+func terreno(celda: Vector2i) -> int:
+	var tile := suelo.get_cell_atlas_coords(celda)
+	if suelo.get_cell_source_id(celda) == FUENTE_CAMINO:
+		return tile.x / 8
+	if tile == PASO or tile == CAMINO_PASO:
+		return 2
+	return 1 if es_arena(celda) or tile in ARENA else 0
+
+
+# Una diagonal solo cuenta si también hay camino en sus dos lados
+func forma(m: int) -> int:
+	for esquina in [[2, 1, 4], [8, 16, 4], [32, 16, 64], [128, 1, 64]]:
+		if not (m & esquina[1] and m & esquina[2]):
+			m &= ~esquina[0]
+	return m
+
+
+# Elige la pieza según los caminos que la rodean
+func ajustar(celda: Vector2i) -> void:
+	var mascara := 0
+	for i in 8:
+		if es_camino(celda + VECINOS[i]):
+			mascara |= 1 << i
+	var n := piezas.find(forma(mascara))
+	suelo.set_cell(celda, FUENTE_CAMINO, Vector2i(n % 8 + 8 * terreno(celda), n / 8))
+	get_node("../HUD/Minimapa").actualizar_celda(celda)
 
 
 func es_arena(celda: Vector2i) -> bool:
 	var tile := suelo.get_cell_atlas_coords(celda)
-	return suelo.get_cell_source_id(celda) in [0, FUENTE_CAMINO] and tile.x >= 4 and tile.x < 8
+	return suelo.get_cell_source_id(celda) == 0 and tile.x >= 4 and tile.x < 8
 
 
 # En hierba o arena y sin nada encima, salvo flores y conchas
@@ -252,38 +293,27 @@ func cavar(posicion: Vector2, direccion: Vector2) -> void:
 	if not se_puede_cavar(celda):
 		return
 
-	var es_paso := suelo.get_cell_atlas_coords(celda) == PASO
-	var mascara := 0
-	for vecino in VECINOS:
-		var otra: Vector2i = celda + vecino[0]
-		var suyas := conexiones(otra)
-		# El paso de hierba a arena solo cruza en horizontal
-		var vertical: bool = vecino[0].y != 0
-		var otra_es_paso := suelo.get_cell_atlas_coords(otra) == CAMINO_PASO
-		if suyas >= 0 and not (vertical and (es_paso or otra_es_paso)):
-			# Se une al camino de al lado
-			mascara |= vecino[1]
-			if not otra_es_paso:
-				poner_camino(otra, suyas | vecino[2])
-
 	if es_flor(celda):
 		despejar(celda)
-	poner_camino(celda, mascara)
+	# Se pone la tierra y se rehacen esta casilla y las que la rodean
+	suelo.set_cell(celda, FUENTE_CAMINO, Vector2i(8 * terreno(celda), 0))
+	ajustar(celda)
+	for vecino in VECINOS:
+		if es_camino(celda + vecino):
+			ajustar(celda + vecino)
 	astillas(suelo.to_global(suelo.map_to_local(celda)))
 
 
-func poner_camino(celda: Vector2i, mascara: int) -> void:
-	if suelo.get_cell_atlas_coords(celda) == PASO:
-		suelo.set_cell(celda, 0, CAMINO_PASO)
-	else:
-		var columna := mascara % 4 + (4 if es_arena(celda) or suelo.get_cell_atlas_coords(celda) in ARENA else 0)
-		suelo.set_cell(celda, FUENTE_CAMINO, Vector2i(columna, mascara / 4))
-	get_node("../HUD/Minimapa").actualizar_celda(celda)
+func poner_sombra(celda: Vector2i) -> void:
+	var sombra = SOMBRAS.get(tipo(celda))
+	if sombra:
+		sombras.set_cell(celda, sombra[0], Vector2i(sombra[1], 0), sombra[2])
 
 
 # nuevo = (fuente, columna)
 func cambiar(celda: Vector2i, nuevo: Vector2i) -> void:
 	capa.set_cell(celda, nuevo.x, Vector2i(nuevo.y, 0))
+	poner_sombra(celda)
 	get_node("../HUD/Minimapa").actualizar_celda(celda)
 
 
