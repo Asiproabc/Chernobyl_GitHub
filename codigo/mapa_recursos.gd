@@ -2,6 +2,7 @@ extends Node
 # Talar, despejar, recoger bayas y cavar caminos
 
 const NAVEGACION = preload("res://codigo/enemigos/navegacion.gd")
+const ASTILLAS = preload("res://codigo/astillas.gd")
 const INVENTARIO = preload("res://codigo/interfaz/materiales.gd")
 const CONSTRUCTOR = preload("res://codigo/construccion.gd")
 
@@ -301,23 +302,10 @@ func cambiar(celda: Vector2i, nuevo: Vector2i) -> void:
 
 
 func astillas(posicion: Vector2, color := Color("d6a060")) -> void:
-	var particulas := CPUParticles2D.new()
-	particulas.position = posicion
-	particulas.z_index = 10
-	particulas.one_shot = true
-	particulas.explosiveness = 1.0
-	particulas.amount = 10
-	particulas.lifetime = 0.4
-	particulas.spread = 180.0
-	particulas.initial_velocity_min = 25.0
-	particulas.initial_velocity_max = 55.0
-	particulas.gravity = Vector2(0, 160)
-	particulas.scale_amount_min = 1.5
-	particulas.scale_amount_max = 2.5
-	particulas.color = color
-	particulas.finished.connect(particulas.queue_free)
-	get_parent().add_child(particulas)
-	particulas.emitting = true
+	var trozos = ASTILLAS.new()
+	trozos.position = posicion
+	trozos.color = color
+	get_parent().add_child(trozos)
 
 
 func _process(delta: float) -> void:

@@ -3,6 +3,13 @@ extends TileMapLayer
 
 const OPACIDAD_TAPANDO = 0.4
 const VELOCIDAD = 4.0
+const VIENTO = preload("res://codigo/mapa_viento.gdshader")
+# (fuente, columna) -> [filas que se mecen, fuerza]
+const MECEN = {
+	Vector2i(0, 0): [17, 1.0], Vector2i(0, 1): [17, 1.0], Vector2i(0, 2): [17, 1.0], Vector2i(0, 3): [17, 1.0],
+	Vector2i(0, 4): [16, 0.8], Vector2i(0, 5): [16, 0.8], Vector2i(0, 6): [23, 0.9],
+	Vector2i(1, 4): [16, 0.8], Vector2i(1, 5): [14, 1.0], Vector2i(1, 6): [14, 1.0],
+}
 
 # (fuente, columna) de los árboles: el del bosque y la palmera
 const ARBOLES = [Vector2i(0, 6), Vector2i(1, 5), Vector2i(1, 6)]
@@ -11,6 +18,18 @@ var opacidad := {}  # celda -> opacidad actual
 var sacudidas := {} # celda -> segundos que le quedan temblando
 
 @onready var jugador: Node2D = get_node("../Personaje")
+
+
+func _ready() -> void:
+	for tipo in MECEN:
+		var material_viento := ShaderMaterial.new()
+		material_viento.shader = VIENTO
+		material_viento.set_shader_parameter("fila", float(MECEN[tipo][0]))
+		material_viento.set_shader_parameter("fuerza", MECEN[tipo][1])
+		var fuente := tile_set.get_source(tipo.x) as TileSetAtlasSource
+		# El viento calcula la posición dentro de la hoja: sin márgenes añadidos
+		fuente.use_texture_padding = false
+		fuente.get_tile_data(Vector2i(tipo.y, 0), 0).material = material_viento
 
 
 func _process(delta: float) -> void:
