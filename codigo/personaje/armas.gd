@@ -219,6 +219,13 @@ func _draw() -> void:
 				var punto: Vector2 = centro + esquina * 11
 				draw_line(punto, punto - Vector2(esquina.x * 4, 0), color, 1.5)
 				draw_line(punto, punto - Vector2(0, esquina.y * 4), color, 1.5)
+	elif golpe > 0.0 and arma == PALA:
+		# La pala clava la hoja hacia delante y la recoge
+		var progreso := 1.0 - golpe / 0.2
+		var lejos := lerpf(8.0, 19.0, progreso / 0.6) if progreso < 0.6 else lerpf(19.0, 12.0, (progreso - 0.6) / 0.4)
+		# En el dibujo la hoja apunta abajo a la izquierda (135 grados)
+		draw_set_transform(ALTURA + apuntado * lejos, apuntado.angle() - 3 * PI / 4)
+		draw_texture(ICONOS[PALA], Vector2(-8, -8))
 	elif golpe > 0.0:
 		var avance := 1.0 - golpe / 0.2
 		var angulo: float = apuntado.angle() + lerpf(-1.3, 1.3, avance)

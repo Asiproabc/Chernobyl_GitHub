@@ -4,6 +4,7 @@ const TEXTURA = preload("res://recursos/personaje/flecha.png")
 const ALCANCE = 130.0
 const SEGUNDOS_EN_EL_SUELO = 30.0
 const DISTANCIA_RECOGER = 18.0
+const ALTURA_VUELO = 10.0
 
 var direccion := Vector2.RIGHT
 var recorrido := 0.0
@@ -43,7 +44,10 @@ func _physics_process(delta: float) -> void:
 func caer() -> void:
 	en_el_suelo = true
 	z_index = 0
-	global_position.y += 10  # volaba a la altura del pecho
+	# El dibujo se queda exactamente donde acaba; solo se baja 10 px el punto
+	# de apoyo (para recogerla y para saber qué la tapa)
+	global_position.y += ALTURA_VUELO
+	offset = Vector2(0, -ALTURA_VUELO).rotated(-rotation)
 	global_position = global_position.clamp(Vector2(52, 52), Vector2(2508, 716))
 	# Que no quede dentro de una casa, donde no se podría coger
 	for casa in get_tree().get_nodes_in_group("casas"):
