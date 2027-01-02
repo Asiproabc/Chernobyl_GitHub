@@ -48,7 +48,7 @@ func caer() -> void:
 	# de apoyo (para recogerla y para saber qué la tapa)
 	global_position.y += ALTURA_VUELO
 	offset = Vector2(0, -ALTURA_VUELO).rotated(-rotation)
-	global_position = global_position.clamp(Vector2(52, 52), Vector2(2508, 716))
+	global_position = global_position.clamp(Vector2(52, 52), Vector2(2508, 1356))
 	# Que no quede dentro de una casa, donde no se podría coger
 	for casa in get_tree().get_nodes_in_group("casas"):
 		if Rect2(casa.global_position + Vector2(-44, -56), Vector2(88, 56)).has_point(global_position):

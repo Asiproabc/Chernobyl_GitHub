@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://codigo/edificio.gd" id="s"]
+[ext_resource type="Texture2D" path="res://recursos/aldea/castillo.png" id="t"]
+
+[sub_resource type="RectangleShape2D" id="r"]
+size = Vector2(178, 80)
+
+[node name="Castillo" type="StaticBody2D"]
+script = ExtResource("s")
+ocupa = Vector2i(6, 3)
+ritmo = 4.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("t")
+offset = Vector2(0, -88)
+hframes = 2
+
+[node name="Colision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -44)
+shape = SubResource("r")
